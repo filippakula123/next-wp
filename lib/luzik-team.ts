@@ -5,7 +5,7 @@ export const luzikTeam = [
   { id: "kacper-jaros", name: "Kacper Jaros", role: "Instruktor", category: "B", image: "/luzik/instructors/kacper-jaros.webp", profile: "instruktor-nauki-jazdy-kategoria-b-kacper-jaros" },
   { id: "sandra-baczek", name: "Sandra Bączek", role: "Instruktor", category: "B", image: "/luzik/instructors/sandra-baczek-profil.webp", profile: "instruktor-nauki-jazdy-kategoria-b-sandra-baczek" },
   { id: "mariola-jaros", name: "Mariola Jaros", role: "Instruktor", category: "B i B automat", image: "/luzik/instructors/mariola-jaros.webp", profile: "instruktor-nauki-jazdy-kategoria-b-i-b-automat-mariola" },
-  { id: "zbigniew-zadlo", name: "Zbigniew Żądło", role: "Instruktor", category: "B", image: "/luzik/instructors/zbigniew-zadlo.webp", profile: "instruktor-nauki-jazdy-kategorii-b-zbigniew-zadlo" },
+  { id: "zbigniew-zadlo", name: "Zbigniew Żądło", role: "Instruktor", category: "B", image: "/luzik/instructors/zbigniew-zadlo-profil.webp", profile: "instruktor-nauki-jazdy-kategorii-b-zbigniew-zadlo" },
   { id: "damian-bernat", name: "Damian Bernat", role: "Instruktor", category: "B", image: instructorPlaceholder, profile: "instruktor-nauki-jazdy-kategoria-b-damian-bernat" },
   { id: "izabela-sikora", name: "Izabela Sikora", role: "Instruktorka", category: "B", image: instructorPlaceholder, profile: "instruktor-nauki-jazdy-kategoria-b-izabela-sikora" },
   { id: "tomasz-barabasz", name: "Tomasz Barabasz", role: "Instruktor", category: "B", image: "/luzik/instructors/tomasz-barabasz.webp", profile: "instruktor-nauki-jazdy-kategoria-b-tomasz-barabasz" },
