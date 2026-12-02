@@ -27,12 +27,12 @@ minimumReleaseAgeExclude:
   - next@16.4.6
   - decode-uri-component@0.5.1
 overrides:
-  # Security fixes: preserve each dependency's major version and prevent old
-  # transitive pins from reinstalling vulnerable packages on hosted builds.
+  # Security fixes: prevent old transitive pins from reinstalling vulnerable
+  # packages on hosted builds.
   "vite@>=7.0.0 <=7.3.4": ">=7.3.6"
   "vite@>=8.0.0 <8.2.4": "8.2.4"
   "brace-expansion@>=1.0.0 <1.1.21": "1.1.21"
-  "brace-expansion@>=5.0.0 <5.0.12": "5.0.12"
+  "brace-expansion@>=5.0.0 <5.0.13": "5.0.13"
   "esbuild@>=0.27.3 <0.28.1": ">=0.28.1"
   "nanoid@>=3.0.0 <3.3.18": "3.3.19"
   "browserslist@>=4.0.0 <4.28.7": "4.28.7"
@@ -41,5 +41,11 @@ overrides:
   "source-map-js@>=1.0.0 <1.2.2": "1.2.2"
   "sharp@>=0.35.0 <0.35.5": "0.35.5"
   "decode-uri-component@<0.5.1": "0.5.1"
+  "cross-spawn@>=7.0.0 <7.1.0": "7.1.0"
+  "flatted@>=3.0.0 <3.5.0": "3.5.0"
+  # Some ESLint rules still use the callable CommonJS API from minimatch 3.
+  # The two reported minimatch CVEs affect versions 7 and newer.
+  "minimatch@>=3.0.0 <3.1.5": "3.1.5"
+  "minimatch@>=7.0.0 <11.0.8": "11.0.8"
 patchedDependencies:
   braces@3.0.3: patches/braces@3.0.3.patch
