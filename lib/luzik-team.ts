@@ -3,7 +3,7 @@ export const instructorPlaceholder = "/luzik/instructors/placeholder.webp";
 export const luzikTeam = [
   { id: "arkadiusz-jaros", name: "Arkadiusz Jaros", role: "Właściciel / instruktor", category: "B", image: "/luzik/instructors/arkadiusz-jaros.webp", profile: "instruktor-nauki-jazdy-arek" },
   { id: "kacper-jaros", name: "Kacper Jaros", role: "Instruktor", category: "B", image: "/luzik/instructors/kacper-jaros.webp", profile: "instruktor-nauki-jazdy-kategoria-b-kacper-jaros" },
-  { id: "sandra-baczek", name: "Sandra Bączek", role: "Instruktor", category: "B", image: "/luzik/instructors/sandra-baczek.webp", profile: "instruktor-nauki-jazdy-kategoria-b-sandra-baczek" },
+  { id: "sandra-baczek", name: "Sandra Bączek", role: "Instruktor", category: "B", image: "/luzik/instructors/sandra-baczek-profil.webp", profile: "instruktor-nauki-jazdy-kategoria-b-sandra-baczek" },
   { id: "mariola-jaros", name: "Mariola Jaros", role: "Instruktor", category: "B i B automat", image: "/luzik/instructors/mariola-jaros.webp", profile: "instruktor-nauki-jazdy-kategoria-b-i-b-automat-mariola" },
   { id: "zbigniew-zadlo", name: "Zbigniew Żądło", role: "Instruktor", category: "B", image: "/luzik/instructors/zbigniew-zadlo.webp", profile: "instruktor-nauki-jazdy-kategorii-b-zbigniew-zadlo" },
   { id: "damian-bernat", name: "Damian Bernat", role: "Instruktor", category: "B", image: instructorPlaceholder, profile: "instruktor-nauki-jazdy-kategoria-b-damian-bernat" },
