@@ -6,7 +6,7 @@ export const luzikCourses = [
     category: "B",
     name: "Kategoria B",
     subtitle: "Samochód · skrzynia manualna",
-    image: "/luzik/instructors/kacper-jaros.webp",
+    image: "/luzik/instructors/kacper-jaros-profil.webp",
     imageAlt: "Kacper Jaros, instruktor kursu prawa jazdy kategorii B",
     price: 3700,
     theory: 30,
