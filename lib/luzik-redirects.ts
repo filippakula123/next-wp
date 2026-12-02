@@ -1,5 +1,6 @@
 // Verified legacy links found in the imported articles and original course pages.
 export const legacyPaths: Record<string, string> = {
+  "/team/instruktor-nauki-jazdy-kategoria-b-oskar": "/szkola-jazdy-luzik-instruktorzy",
   "/egzamin-teoretyczny-na-prawo-jazdy-ile-trwa-egzamin-i-jak-wyglada": "/jak-wyglada-egzamin-teoretyczny-na-prawo-jazdy-2026",
   "/egzamin-wewnetrzny-praktyczny-i-teoretyczny-na-prawo-jazdy-jak-wyglada-i-czy-trzeba-go-zdac-2": "/egzamin-wewnetrzny-praktyczny-i-teoretyczny-na-prawo-jazdy-jak-wyglada-i-czy-trzeba-go-zdac",
   "/kurs-prawa-jazdy-kategorii-b-automat": "/kursy-prawa-jazdy-kategorii-b-automat",

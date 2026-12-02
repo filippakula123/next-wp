@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { historicalInstructorRating, parseInstructorRating, ratingSlug } from '@/lib/luzik-instructor-ratings';
 import profiles from '@/lib/luzik-profiles.json';
+import wordpressSeed from '@/wordpress/luzik-ratings/seed.json';
+import siteSeed from '@/lib/luzik-instructor-ratings-seed.json';
+import { luzikOfficeTeam, luzikTeam } from '@/lib/luzik-team';
 describe('instructor ratings', () => {
+  it('uses the same active profiles on the site and in WordPress', () => {
+    const activeSlugs = [...luzikTeam, ...luzikOfficeTeam].map(person => person.profile).sort();
+    expect(profiles.map(profile => profile.slug).sort()).toEqual(activeSlugs);
+    expect(Object.keys(siteSeed).sort()).toEqual(activeSlugs);
+    expect(wordpressSeed).toEqual(siteSeed);
+    expect(ratingSlug('instruktor-nauki-jazdy-kategoria-b-oskar')).toBe(false);
+  });
   it('has real migration totals for every known profile', () => {
     for (const profile of profiles) {
       expect(ratingSlug(profile.slug)).toBe(true);

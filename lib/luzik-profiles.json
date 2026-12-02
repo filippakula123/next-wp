@@ -68,19 +68,6 @@
     ]
   },
   {
-    "slug": "instruktor-nauki-jazdy-kategoria-b-oskar",
-    "title": "Instruktor nauki jazdy kategoria B - Oskar Telka",
-    "paragraphs": [
-      "Mam na imię Oskar, interesuję się filmami oraz motoryzacją. W pracy stawiam na fajną atmosferę i dobry kontakt. Oprócz pozytywnego wyniku egzaminu liczy się dla mnie przygotowanie kursanta do prawdziwej jazdy w ruchu drogowym."
-    ],
-    "skills": [
-      "Łatwość w nawiązywaniu kontaktów",
-      "Szybkie odnajdywanie się w nowej sytuacji",
-      "Odporność na stres",
-      "Pozytywne i indywidualne nastawienie"
-    ]
-  },
-  {
     "slug": "instruktor-nauki-jazdy-kategoria-b-i-b-automat-mariola",
     "title": "Instruktor nauki jazdy kategoria B i B automat Mariola Jaros",
     "paragraphs": [
@@ -102,5 +89,82 @@
       "Motoryzacja to moja pasja, dlatego zwracam uwagę nawet na najmniejsze detale związane z przygotowaniem aut. Regularnie kontroluję stan pojazdów, dbam o ich komfort, bezpieczeństwo i niezawodność, aby każda jazda odbywała się w spokojnej i bezpiecznej atmosferze. Lubię mieć pewność, że wszystkie samochody są zawsze gotowe do nauki jazdy na najwyższym poziomie."
     ],
     "skills": []
+  },
+  {
+    "slug": "instruktor-nauki-jazdy-kategoria-b-damian-bernat",
+    "title": "Instruktor nauki jazdy kategorii B – Damian Bernat",
+    "paragraphs": [
+      "Pierwsze kilometry za kierownicą to sporo nowych rzeczy naraz. Na jazdach z Damianem możesz krok po kroku oswoić ruszanie, zmianę biegów i zatrzymywanie się, aż zaczną wchodzić w nawyk."
+    ],
+    "skills": [
+      "Pierwsze kroki za kierownicą",
+      "Płynne ruszanie i zatrzymywanie"
+    ]
+  },
+  {
+    "slug": "instruktor-nauki-jazdy-kategoria-b-izabela-sikora",
+    "title": "Instruktorka nauki jazdy kategorii B – Izabela Sikora",
+    "paragraphs": [
+      "Gdy na skrzyżowaniu dużo się dzieje, pomaga prosty plan. Na jazdach z Izabelą możesz przećwiczyć obserwację znaków, wybór pasa i ocenę pierwszeństwa w kieleckim ruchu."
+    ],
+    "skills": [
+      "Obserwacja drogi i znaków",
+      "Skrzyżowania i zmiana pasa"
+    ]
+  },
+  {
+    "slug": "instruktor-nauki-jazdy-kategoria-b-tomasz-barabasz",
+    "title": "Instruktor nauki jazdy kategorii B – Tomasz Barabasz",
+    "paragraphs": [
+      "Parkowanie robi się łatwiejsze, kiedy wiesz, na co patrzeć w lusterkach. Z Tomaszem możesz przećwiczyć ustawienie auta, cofanie i poprawianie manewru, gdy za pierwszym razem zabraknie miejsca."
+    ],
+    "skills": [
+      "Parkowanie i cofanie",
+      "Praca z lusterkami"
+    ]
+  },
+  {
+    "slug": "instruktor-nauki-jazdy-kategoria-b-dominik-olesinski",
+    "title": "Instruktor nauki jazdy kategorii B – Dominik Olesiński",
+    "paragraphs": [
+      "Rondo, zmiana pasa i włączanie się do ruchu wymagają oceny tego, co za chwilę zrobią inni kierowcy. Na jazdach z Dominikiem możesz przećwiczyć, kiedy spokojnie poczekać, a kiedy bezpiecznie ruszyć."
+    ],
+    "skills": [
+      "Jazda po rondach",
+      "Dobór momentu do wykonania manewru"
+    ]
+  },
+  {
+    "slug": "instruktor-nauki-jazdy-kategoria-b-mariusz-wieczorek",
+    "title": "Instruktor nauki jazdy kategorii B – Mariusz Wieczorek",
+    "paragraphs": [
+      "Przed egzaminem warto zobaczyć, jak radzisz sobie na trasie z mniejszą liczbą podpowiedzi. Na jazdach z Mariuszem możesz poćwiczyć samodzielne decyzje i omówić sytuacje, do których warto jeszcze wrócić."
+    ],
+    "skills": [
+      "Samodzielna jazda w ruchu miejskim",
+      "Powtórka przed egzaminem praktycznym"
+    ]
+  },
+  {
+    "slug": "instruktor-nauki-jazdy-kategoria-b-piotr-kowalik",
+    "title": "Instruktor nauki jazdy kategorii B – Piotr Kowalik",
+    "paragraphs": [
+      "Płynna jazda zaczyna się od patrzenia trochę dalej niż na samochód przed Tobą. Z Piotrem możesz przećwiczyć dobór prędkości i odstępu oraz spokojne dojeżdżanie do świateł i przejść dla pieszych."
+    ],
+    "skills": [
+      "Dobór prędkości i odstępu",
+      "Przewidywanie sytuacji na drodze"
+    ]
+  },
+  {
+    "slug": "instruktor-nauki-jazdy-kategoria-b-karol-kolda",
+    "title": "Instruktor nauki jazdy kategorii B – Karol Kołda",
+    "paragraphs": [
+      "Na jazdy z Karolem możesz zabrać listę sytuacji, w których wciąż brakuje Ci pewności. Jeśli od dawna odkładasz parkowanie w ciasnym miejscu albo omijasz trudne skrzyżowanie, zacznij właśnie od tego."
+    ],
+    "skills": [
+      "Doskonalenie wybranych manewrów",
+      "Jazda w miejscach, które sprawiają trudność"
+    ]
   }
 ]

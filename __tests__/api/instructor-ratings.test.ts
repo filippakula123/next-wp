@@ -37,6 +37,17 @@ describe('instructor voting proxy', () => {
     vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('unavailable')));
     expect((await POST(request({slug,rating:5}))).status).toBe(503);
   });
+  it('accepts a first rating for a new instructor', async () => {
+    const newSlug = 'instruktor-nauki-jazdy-kategoria-b-izabela-sikora';
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ count: 1, sum: 4 }));
+    vi.stubGlobal('fetch', fetcher);
+
+    const response = await POST(request({ slug: newSlug, rating: 4 }));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ count: 1, sum: 4, average: 4 });
+    expect(String(fetcher.mock.calls[0][0])).toBe('https://cms.example/wp-json/luzik/v1/instructor-ratings/' + newSlug);
+  });
   it('accepts votes through the hosting proxy and keeps the visitor cookie secure', async () => {
     const fetcher=vi.fn().mockResolvedValue(Response.json({count:6,sum:30})); vi.stubGlobal('fetch',fetcher);
     const proxied=new Request('http://localhost:3000/api/instructor-ratings', {

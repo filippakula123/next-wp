@@ -2,24 +2,37 @@
 /**
  * Plugin Name: Luzik — oceny instruktorów
  * Description: Historyczne oceny Rate My Post i zapis nowych ocen z Next.js.
- * Version: 1.0.1
+ * Version: 1.1.0
  */
 if (!defined('ABSPATH')) exit;
 function luzik_ratings_seed() { return json_decode(file_get_contents(__DIR__ . '/seed.json'), true); }
+function luzik_ratings_sync_profiles() {
+    global $wpdb;
+    if (get_option('luzik_ratings_profiles_version') === '1.1.0') return;
+
+    foreach (luzik_ratings_seed() as $slug => $row) {
+        $inserted = $wpdb->query($wpdb->prepare(
+            "INSERT INTO {$wpdb->prefix}luzik_ratings (slug,votes,total) VALUES (%s,%d,%d) ON DUPLICATE KEY UPDATE slug=slug",
+            $slug, $row['count'], $row['sum']
+        ));
+        if ($inserted === false) return;
+    }
+
+    update_option('luzik_ratings_profiles_version', '1.1.0', true);
+}
 function luzik_ratings_install() {
     global $wpdb;
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     $charset = $wpdb->get_charset_collate();
     dbDelta("CREATE TABLE {$wpdb->prefix}luzik_ratings (slug varchar(191) NOT NULL, votes bigint unsigned NOT NULL DEFAULT 0, total bigint unsigned NOT NULL DEFAULT 0, PRIMARY KEY (slug)) ENGINE=InnoDB $charset;");
     dbDelta("CREATE TABLE {$wpdb->prefix}luzik_rating_votes (id bigint unsigned NOT NULL AUTO_INCREMENT, slug varchar(191) NOT NULL, voter char(64) NOT NULL, rating tinyint unsigned NOT NULL, PRIMARY KEY (id), UNIQUE KEY visitor_profile (slug,voter)) ENGINE=InnoDB $charset;");
-    foreach (luzik_ratings_seed() as $slug => $row) {
-        $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->prefix}luzik_ratings (slug,votes,total) VALUES (%s,%d,%d)", $slug, $row['count'], $row['sum']));
-    }
+    luzik_ratings_sync_profiles();
     if (!get_option('luzik_ratings_secret')) add_option('luzik_ratings_secret', wp_generate_password(64, false, false), '', false);
 }
 register_activation_hook(__FILE__, 'luzik_ratings_install');
 function luzik_ratings_read($request) {
     global $wpdb;
+    if (!array_key_exists($request['slug'], luzik_ratings_seed())) return new WP_Error('not_found', 'Nieznany profil.', array('status'=>404));
     $row = $wpdb->get_row($wpdb->prepare("SELECT votes,total FROM {$wpdb->prefix}luzik_ratings WHERE slug=%s", $request['slug']), ARRAY_A);
     if (!$row) return new WP_Error('not_found', 'Nieznany profil.', array('status'=>404));
     $response = new WP_REST_Response(array('count'=>(int)$row['votes'], 'sum'=>(int)$row['total']));
@@ -54,6 +67,7 @@ function luzik_ratings_vote($request) {
     } finally { $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)',$lock)); }
 }
 add_action('rest_api_init',function() {
+    luzik_ratings_sync_profiles();
     register_rest_route('luzik/v1','/instructor-ratings/(?P<slug>[a-z0-9-]+)',array(
         array('methods'=>'GET','callback'=>'luzik_ratings_read','permission_callback'=>'__return_true'),
         array('methods'=>'POST','callback'=>'luzik_ratings_vote','permission_callback'=>'luzik_ratings_permission'),
@@ -65,6 +79,7 @@ add_action('admin_enqueue_scripts',function($hook) {
 add_action('admin_menu',function() {
     add_options_page('Oceny instruktorów','Oceny instruktorów','manage_options','luzik-ratings',function() {
         if (!current_user_can('manage_options')) return;
+        luzik_ratings_sync_profiles();
         echo '<div class="wrap"><h1>Oceny instruktorów</h1><p>Ustaw poniższy klucz jako WORDPRESS_RATINGS_SECRET w Next.js. Nie udostępniaj go publicznie.</p><label class="screen-reader-text" for="luzik-ratings-secret">Klucz połączenia z Next.js</label><input id="luzik-ratings-secret" type="password" readonly class="large-text" value="'.esc_attr(get_option('luzik_ratings_secret','')).'" autocomplete="off" spellcheck="false"><p><button type="button" class="button button-primary" id="luzik-ratings-copy">Kopiuj klucz</button> <button type="button" class="button" id="luzik-ratings-show" aria-pressed="false" aria-controls="luzik-ratings-secret">Pokaż klucz</button></p><p id="luzik-ratings-copy-status" role="status" aria-live="polite"></p><p>Wklej klucz jako wartość WORDPRESS_RATINGS_SECRET w zmiennych środowiskowych aplikacji na Hostingerze, potem wdróż ją ponownie.</p><h2>Oceny kursantów</h2><table class="widefat"><thead><tr><th>Profil</th><th>Liczba ocen</th><th>Średnia</th></tr></thead><tbody>';
         global $wpdb;
         foreach ($wpdb->get_results("SELECT slug,votes,total FROM {$wpdb->prefix}luzik_ratings ORDER BY slug") as $row) echo '<tr><td>'.esc_html($row->slug).'</td><td>'.(int)$row->votes.'</td><td>'.esc_html($row->votes?round($row->total/$row->votes,2):'—').'</td></tr>';

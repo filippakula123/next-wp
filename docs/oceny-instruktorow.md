@@ -1,6 +1,10 @@
 # Oceny instruktorów
 
-Stara strona używała Rate My Post. Gwiazdki były ocenami wystawianymi bezpośrednio na stronie, nie opiniami Google. Oryginalne wartości `rmp_vote_count` i `rmp_rating_val_sum` z kopii bazy z 6.10.2026 znajdują się w `lib/luzik-instructor-ratings-seed.json`. Kopia zawiera dla Kacpra 5 ocen; screen z późniejszej strony pokazuje już 6. Głosy oddane na starej stronie po wykonaniu kopii nie są w tym eksporcie.
+Stara strona używała Rate My Post do zbierania ocen bezpośrednio na stronie. Plik `lib/luzik-instructor-ratings-seed.json` zawiera wartości startowe dla dostępnych profili, w tym oceny z kopii bazy z 6.10.2026. Kopia zawiera 5 ocen Kacpra, a na późniejszym zrzucie strony jest już 6. Nowe profile startują od zera.
+
+## Aktualizacja do wersji 1.1.0
+
+W panelu WordPressa prześlij `wordpress/luzik-ratings.zip` i wybierz zastąpienie obecnej wersji wtyczki. Po aktualizacji otwórz **Ustawienia → Oceny instruktorów**. Wtyczka doda brakujące profile przy wejściu w ustawienia lub przy pierwszym żądaniu do API WordPressa. Zachowa istniejące głosy, sumy i klucz połączenia. W panelu mogą nadal widnieć wyniki osób, których profile zostały wycofane. Po aktualizacji wtyczki wdroż nową wersję strony.
 
 ## Uruchomienie na Hostingerze
 

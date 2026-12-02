@@ -4,7 +4,7 @@ import { siteConfig } from "@/site.config";
 import { completedLuzikSlugs, luzikPages, type LuzikPageSlug } from "./luzik-pages";
 import { courseHref, coursePresentation, type CourseId } from "./luzik-course-details";
 import { luzikCourses } from "./luzik-offer";
-import { luzikTeam, luzikOfficeTeam } from "./luzik-team";
+import { instructorPlaceholder, luzikTeam, luzikOfficeTeam } from "./luzik-team";
 import { luzikContactData } from "./luzik-contact";
 import { galleryPhotos } from "./luzik-gallery";
 import { wordpressImageUnoptimized } from "./wordpress-media";
@@ -108,7 +108,7 @@ export function pageSchema(slug?: LuzikPageSlug, courses: readonly LuzikCourse[]
     // Mariola appears in both sections but represents one person.
     const people = [...luzikTeam, ...luzikOfficeTeam.filter(office => !luzikTeam.some(instructor => instructor.name === office.name))];
     graph.push(...people.map(p => ({ "@type": "Person", "@id": `${url}#${p.id}`, name: p.name, jobTitle: p.role,
-      image: publicUrl(p.image), worksFor: { "@id": schoolId }, ...( "category" in p ? { knowsAbout: `Nauka jazdy kategorii ${p.category}` } : {}),
+      ...(p.image !== instructorPlaceholder ? { image: publicUrl(p.image) } : {}), worksFor: { "@id": schoolId }, ...( "category" in p ? { knowsAbout: `Nauka jazdy kategorii ${p.category}` } : {}),
     })));
     graph.push({ "@type": "ItemList", "@id": `${url}#list`, name: "Zespół Szkoły Jazdy Luzik", itemListElement: people.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@id": `${url}#${p.id}` } })) });
   }

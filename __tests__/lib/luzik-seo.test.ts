@@ -4,6 +4,7 @@ import { luzikCourses } from "@/lib/luzik-offer";
 import { serializeJsonLd } from "@/components/site/json-ld";
 import sitemap from "@/app/sitemap";
 import { getCmsSeo } from "@/lib/luzik-seo-server";
+import { luzikOfficeTeam, luzikTeam, profileHref } from "@/lib/luzik-team";
 vi.mock("@/lib/luzik-seo-server", () => ({ getCmsSeo: vi.fn(async () => undefined) }));
 
 describe("Luzik search metadata", () => {
@@ -21,10 +22,16 @@ describe("Luzik search metadata", () => {
   it("keeps demo blog content out of search results", async () => {
     expect(luzikPageMetadata("blog").robots).toMatchObject({ index: false, follow: true });
     const urls = (await sitemap()).map(entry => entry.url);
-    expect(urls).toHaveLength(23);
     expect(urls).toContain("https://luzikkielce.pl/kontakt");
     expect(urls).toContain("https://luzikkielce.pl/galeria");
     expect(urls.some(url => /localhost|\/posts|\/blog$/.test(url))).toBe(false);
+  });
+  it("indexes all current team profiles and skips retired profiles", async () => {
+    const paths = (await sitemap()).map(entry => new URL(entry.url).pathname);
+    expect(paths.filter(path => path.startsWith("/team/")).sort()).toEqual(
+      [...luzikTeam, ...luzikOfficeTeam].map(person => profileHref(person.profile)).sort(),
+    );
+    expect(paths).not.toContain("/team/instruktor-nauki-jazdy-kategoria-b-oskar");
   });
   it("matches structured course prices to the visible pricing source", () => {
     const graph = pageSchema("cennik")["@graph"];
@@ -37,7 +44,9 @@ describe("Luzik search metadata", () => {
   });
   it("describes Mariola once even though she appears in two team sections", () => {
     const people = pageSchema("szkola-jazdy-luzik-instruktorzy")["@graph"].filter(node => node["@type"] === "Person");
-    expect(people).toHaveLength(7);
+    expect(people.map(person => person.name).sort()).toEqual(
+      [...new Set([...luzikTeam, ...luzikOfficeTeam].map(person => person.name))].sort(),
+    );
     expect(people.filter(person => person.name === "Mariola Jaros")).toHaveLength(1);
   });
   it("cannot terminate a JSON-LD script through content", () => {
