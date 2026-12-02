@@ -10,9 +10,9 @@ export const luzikTeam = [
   { id: "izabela-sikora", name: "Izabela Sikora", role: "Instruktorka", category: "B", image: instructorPlaceholder, profile: "instruktor-nauki-jazdy-kategoria-b-izabela-sikora" },
   { id: "tomasz-barabasz", name: "Tomasz Barabasz", role: "Instruktor", category: "B", image: "/luzik/instructors/tomasz-barabasz.webp", profile: "instruktor-nauki-jazdy-kategoria-b-tomasz-barabasz" },
   { id: "dominik-olesinski", name: "Dominik Olesiński", role: "Instruktor", category: "B", image: instructorPlaceholder, profile: "instruktor-nauki-jazdy-kategoria-b-dominik-olesinski" },
-  { id: "mariusz-wieczorek", name: "Mariusz Wieczorek", role: "Instruktor", category: "B", image: instructorPlaceholder, profile: "instruktor-nauki-jazdy-kategoria-b-mariusz-wieczorek" },
-  { id: "piotr-kowalik", name: "Piotr Kowalik", role: "Instruktor", category: "B", image: "/luzik/instructors/piotr-kowalik-portrait.webp", profile: "instruktor-nauki-jazdy-kategoria-b-piotr-kowalik" },
-  { id: "karol-kolda", name: "Karol Kołda", role: "Instruktor", category: "B", image: instructorPlaceholder, profile: "instruktor-nauki-jazdy-kategoria-b-karol-kolda" },
+  { id: "mariusz-wieczorek", name: "Mariusz Wieczorek", role: "Instruktor", category: "B", image: "/luzik/instructors/mariusz-wieczorek.webp", profile: "instruktor-nauki-jazdy-kategoria-b-mariusz-wieczorek" },
+  { id: "piotr-kowalik", name: "Piotr Kowalik", role: "Instruktor", category: "B", image: "/luzik/instructors/piotr-kowalik-profil.webp", profile: "instruktor-nauki-jazdy-kategoria-b-piotr-kowalik" },
+  { id: "karol-kolda", name: "Karol Kołda", role: "Instruktor", category: "B", image: "/luzik/instructors/karol-kolda.webp", profile: "instruktor-nauki-jazdy-kategoria-b-karol-kolda" },
 ] as const;
 
 export const luzikOfficeTeam = [
