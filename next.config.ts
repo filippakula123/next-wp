@@ -1,34 +1,65 @@
 import type { NextConfig } from "next";
+import { legacyPaths } from "./lib/luzik-redirects";
+import { metadataCrawlerPattern } from "./lib/luzik-crawlers";
+import imageRedirects from "./lib/luzik-image-redirects.json";
 
-const wordpressHostname = process.env.WORDPRESS_HOSTNAME;
-const wordpressUrl = process.env.WORDPRESS_URL;
+const wordpressUrlValue = process.env.WORDPRESS_URL;
+
+if (!wordpressUrlValue) {
+  throw new Error("Brakuje WORDPRESS_URL w pliku .env.local");
+}
+
+const wordpressUrl = new URL(wordpressUrlValue);
+const isDevelopment = process.env.NODE_ENV === "development";
+
+if (
+  wordpressUrl.protocol !== "http:" &&
+  wordpressUrl.protocol !== "https:"
+) {
+  throw new Error("WORDPRESS_URL musi używać http lub https");
+}
 
 const nextConfig: NextConfig = {
-  // Standalone is for Docker/Railway; Vercel handles its own tracing/standalone
-  ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
+  // Keep prerendering from flooding the shared WordPress hosting with requests.
+  experimental: { cpus: 1, staticGenerationMaxConcurrency: 1, agentUpgrade: "security" },
+  poweredByHeader: false,
+  htmlLimitedBots: metadataCrawlerPattern,
   images: {
-    remotePatterns: wordpressHostname
-      ? [
-          {
-            protocol: "https",
-            hostname: wordpressHostname,
-            port: "",
-            pathname: "/**",
-          },
-        ]
-      : [],
+    dangerouslyAllowLocalIP: isDevelopment,
+    remotePatterns: [
+      {
+        protocol: wordpressUrl.protocol === "https:" ? "https" : "http",
+        hostname: wordpressUrl.hostname,
+        port: wordpressUrl.port,
+        pathname: "/wp-content/uploads/**",
+        search: "",
+      },
+    ],
   },
+
   async redirects() {
-    if (!wordpressUrl) {
-      return [];
-    }
     return [
+      { source: "/icon.svg", destination: "/icon.png", permanent: true },
+      ...Object.entries(imageRedirects).map(([source, destination]) => ({ source, destination, permanent: true })),
+      ...Object.entries(legacyPaths).map(([source, destination]) => ({ source, destination, permanent: true })),
+      { source: "/feed", destination: "/feed.xml", permanent: true },
       {
         source: "/admin",
-        destination: `${wordpressUrl}/wp-admin`,
-        permanent: true,
+        destination: new URL("/wp-admin", wordpressUrl).toString(),
+        permanent: false,
       },
     ];
+  },
+  async headers() {
+    return [{ source: "/luzik/ui-icons-:hash.svg", headers: [
+      { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+    ] }, { source: "/luzik/fonts/:path*", headers: [
+      { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+    ] }, { source: "/:path*", headers: [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+    ] }];
   },
 };
 

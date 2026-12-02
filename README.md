@@ -1,407 +1,117 @@
-# Next WP
+# Szkoła Jazdy Luzik — Next.js + WordPress
 
-A modern headless WordPress starter built with Next.js 16, React 19, and TypeScript.
+Strona działa na Next.js 16, React 19, TypeScript i Tailwind CSS 4. WordPress jest osobnym CMS-em: przechowuje wpisy, kategorie, zdjęcia bloga i ustawienia biura oraz oferty.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/next-wp?referralCode=AJtQpy&utm_medium=integration&utm_source=template&utm_campaign=generic)
+## Uruchomienie
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F9d8dev%2Fnext-wp&env=WORDPRESS_URL,WORDPRESS_HOSTNAME,WORDPRESS_WEBHOOK_SECRET&envDescription=Add%20WordPress%20URL%20with%20Rest%20API%20enabled%20(ie.%20https%3A%2F%2Fwp.example.com)%2C%20the%20hostname%20for%20Image%20rendering%20in%20Next%20JS%20(ie.%20wp.example.com)%2C%20and%20a%20secret%20key%20for%20secure%20revalidation&project-name=next-wp&repository-name=next-wp&demo-title=Next%20JS%20and%20WordPress%20Starter&demo-url=https%3A%2F%2Fwp.9d8.dev)
+Wymagane: Node.js >= 22.13 oraz pnpm w wersji zapisanej w `package.json`.
 
-![Next WP Screenshot](https://github.com/user-attachments/assets/8b268c36-eb0d-459f-b9f1-b5f129bd29bc)
+1. Zainstaluj zależności: `pnpm install --frozen-lockfile`.
+2. Skopiuj `.env.example` do `.env.local` i ustaw adres swojego WordPressa.
+3. Uruchom podgląd: `pnpm dev` (domyślnie port 3000).
 
-> **[Live Demo](https://wp.9d8.dev)** | **[Video Tutorial](https://www.youtube.com/watch?v=JZc1-BcOvYw)** | **[Headless Theme (761)](https://github.com/9d8dev/761)**
->
-> Need a WooCommerce version? Try [next-woo](https://github.com/9d8dev/next-woo)
+`.env.local` zawiera konfigurację lokalną i sekrety. Nie dodawaj go do Git.
 
-## Table of Contents
+## Gdzie znajduje się kod
 
-- [Quick Start](#quick-start)
-- [Prerequisites](#prerequisites)
-- [Environment Variables](#environment-variables)
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Deployment](#deployment)
-  - [Railway (Recommended)](#railway-recommended)
-  - [Vercel](#vercel)
-  - [Local Development](#local-development)
-- [WordPress API Functions](#wordpress-api-functions)
-- [Cache Revalidation](#cache-revalidation)
-- [Customization](#customization)
-- [Troubleshooting](#troubleshooting)
-- [Testing](#testing)
-- [Scripts](#scripts)
-- [Contributing](#contributing)
-- [License](#license)
-- [Credits](#credits)
+| Katalog / plik | Zawartość |
+| --- | --- |
+| `app/page.tsx` | Strona główna |
+| `app/(luzik)/` | Podstrony kursów, cennik, zespół, kontakt i galeria |
+| `app/blog/`, `app/[slug]/`, `app/category/` | Blog, pojedyncze wpisy i kategorie |
+| `app/posts/`, `app/pages/` | Przekierowania dawnych adresów; nadal potrzebne |
+| `app/layout.tsx`, `app/*.css` | Wspólny układ, metadane, fonty i style |
+| `app/api/revalidate/` | Zabezpieczony webhook odświeżający cache |
+| `components/home/` | Sekcje strony głównej |
+| `components/site/` | Widoki podstron, blog, formularze i galeria |
+| `components/layout/`, `components/nav/` | Nagłówek, stopka i nawigacja |
+| `lib/` | Pobieranie WordPressa, treści oferty, ustawienia i SEO |
+| `public/luzik/` | Zdjęcia stałych sekcji, logo i ikony |
+| `wordpress/` | Źródła i pakiety instalacyjne potrzebnych wtyczek |
+| `scripts/`, `__tests__/` | Audyty, generowanie ikon i testy |
 
-## Quick Start
+`node_modules/` to zainstalowane zależności, a `.next/` to wynik kompilacji i cache. Są generowane automatycznie i nie są częścią kodu strony.
 
-```bash
-# Clone the repository
-git clone https://github.com/9d8dev/next-wp.git
-cd next-wp
+## Edycja w WordPressie
 
-# Install dependencies
-pnpm install
+Oceny gwiazdkowe instruktorów obsługuje osobna wtyczka `wordpress/luzik-ratings.zip`. Instrukcja aktywacji i klucza serwerowego: [docs/oceny-instruktorow.md](docs/oceny-instruktorow.md). Bez podłączenia pokazujemy jawnie oznaczone datą oceny z kopii i blokujemy głosowanie; oceny nie są pobierane z Google.
 
-# Set up environment variables
-cp .env.example .env.local
-# Edit .env.local with your WordPress URL and credentials
+- Wpisy, kategorie i zdjęcia wyróżniające edytuj w kokpicie WordPressa.
+- Zachowuj slugi oraz daty przeniesionych artykułów. Wpisy mają adres `/<slug>`; `/posts/<slug>` przekierowuje na właściwy wpis.
+- Rozwijane FAQ dodawaj blokami **Szczegóły**: pytanie w podsumowaniu, odpowiedź wewnątrz bloku. FAQ pojawia się tylko tam, gdzie te bloki istnieją.
+- Autor nie jest wyświetlany na stronie wpisu.
+- Termin kursu, dane kontaktowe, godziny, social media, rachunek i ceny kursów oraz jazd zmieniaj w **Ustawienia → Ustawienia Luzik**. Wtyczka: `wordpress/luzik-settings.zip`.
 
-# Start development server
-pnpm dev
+Next.js pobiera ustawienia przez `/wp-json/luzik/v1/settings` i używa ich również w opisach cen oraz danych strukturalnych. Lokalnie `WORDPRESS_CACHE_DISABLED=true` pozwala zobaczyć zmiany po odświeżeniu; na produkcji ustawienia mają cache 60 sekund. Gdy CMS jest niedostępny, używane są domyślne wartości.
+
+Zdjęcia wpisów pozostają w bibliotece mediów WordPressa. Zdjęcia wyróżniające, miniatury i fotografie wewnątrz treści wpisów używają optymalizacji Next.js na publicznym hostingu. Zdjęcia w treści dostają responsywny `srcset`, wymiary, lazy loading i asynchroniczne dekodowanie. Dla lokalnego CMS, GIF/SVG i zdjęć z innych domen optymalizacja HTML jest pomijana.
+
+58 lokalnych grafik przekonwertowano do WebP (8,84 → 4,78 MB). Oryginalne adresy mają przekierowania w `lib/luzik-image-redirects.json`. Oryginały i raport kompresji zachowano poza projektem. PNG favicon/Apple/manifest oraz JPEG obrazów społecznościowych pozostają dla zgodności. Nowe ikony tworzy `scripts/prepare-brand-icons.mjs` z dostarczonego `assets/brand/icon-source.jpg`; plik źródłowy nie jest publikowany.
+
+Formularze obecnie otwierają przygotowaną wiadomość w aplikacji pocztowej użytkownika. Automatyczna wysyłka wymaga jeszcze podłączenia obsługi wiadomości i SMTP.
+
+## Sprawdzenie projektu
+
+```sh
+pnpm lint
+pnpm test
+pnpm build
+pnpm start --port 3001
 ```
 
-Your site is now running at `http://localhost:3000`.
-
-## Prerequisites
-
-- **Node.js** 22.13 or later
-- **pnpm** 11 (pinned via the `packageManager` field — enable with `corepack enable`)
-- **WordPress** site with REST API enabled (default in WordPress 4.7+)
-
-## Environment Variables
-
-Create a `.env.local` file in the root directory:
-
-```bash
-WORDPRESS_URL="https://your-wordpress-site.com"    # Full WordPress URL
-WORDPRESS_HOSTNAME="your-wordpress-site.com"       # Domain for image optimization
-WORDPRESS_WEBHOOK_SECRET="your-secret-key-here"    # Secret for cache revalidation
-```
-
-## Features
-
-- **Type-safe WordPress API** - Full TypeScript support with comprehensive type definitions
-- **Server-side pagination** - Efficient handling of large content libraries
-- **Automatic cache revalidation** - WordPress plugin for instant updates
-- **Dynamic routes** - Posts, pages, authors, categories, and tags
-- **Search & filtering** - Real-time search with debouncing
-- **Dynamic sitemap** - Auto-generated XML sitemap
-- **OG image generation** - Dynamic social media cards
-- **Dark mode** - Built-in theme switching
-- **shadcn/ui components** - Beautiful, accessible UI components
-- **Responsive design** - Mobile-first with Tailwind CSS v4
-
-## Project Structure
-
-```
-next-wp/
-├── __tests__/                # Vitest test suite
-│   ├── api/                 # API route tests
-│   └── lib/                 # Library tests
-├── app/                      # Next.js App Router
-│   ├── api/
-│   │   ├── og/              # OG image generation
-│   │   └── revalidate/      # Cache revalidation webhook
-│   ├── pages/[slug]/        # Dynamic WordPress pages
-│   ├── posts/
-│   │   ├── [slug]/          # Individual post pages
-│   │   ├── authors/         # Author archive
-│   │   ├── categories/      # Category archive
-│   │   └── tags/            # Tag archive
-│   ├── layout.tsx           # Root layout
-│   ├── page.tsx             # Homepage
-│   └── sitemap.ts           # Dynamic sitemap
-├── components/
-│   ├── posts/               # Post-related components
-│   │   ├── post-card.tsx    # Post card component
-│   │   ├── filter.tsx       # Filter controls
-│   │   └── search-input.tsx # Search component
-│   ├── nav/                 # Navigation components
-│   ├── theme/               # Theme toggle
-│   └── ui/                  # shadcn/ui components
-├── lib/
-│   ├── wordpress.ts         # WordPress API functions
-│   └── wordpress.d.ts       # TypeScript definitions
-├── plugin/                  # WordPress revalidation plugin
-├── menu.config.ts           # Navigation configuration
-├── site.config.ts           # Site metadata
-└── vitest.config.ts         # Test configuration
-```
-
-## Deployment
-
-### Railway (Recommended)
-
-Railway deploys the complete stack with one click: MySQL + WordPress + Next.js.
-
-![CleanShot 2025-11-26 at 23 39 02@2x](https://github.com/user-attachments/assets/388427e2-72c4-4caf-8bfd-d86c981b0bb2)
-
-#### What's Included
-
-The Railway template uses a custom WordPress Docker image (`ghcr.io/9d8dev/next-wp-wordpress`) with:
-
-- **next-revalidate plugin** - Pre-installed and auto-activated for cache revalidation
-- **nextjs-headless theme** - Redirects WordPress frontend to your Next.js site
-- **WP-CLI** - Automated WordPress setup
-- **MySQL 8.0** - Database with persistent volume
-- **Next.js** - Your frontend application
-
-```
-┌─────────┐     ┌───────────┐     ┌─────────┐
-│  MySQL  │────▶│ WordPress │◀────│ Next.js │
-│   DB    │     │   (CMS)   │     │(Frontend)│
-└─────────┘     └───────────┘     └─────────┘
-```
-
-#### Deployment
-
-1. Click the **Deploy on Railway** button above
-2. Wait for all 3 services to deploy (MySQL, WordPress, Next.js)
-3. Note the WordPress and Next.js public URLs from the Railway dashboard
-
-#### Post-Deployment Setup
-
-**1. Complete WordPress Installation**
-
-1. Visit your WordPress URL (e.g., `https://wordpress-xxx.up.railway.app`)
-2. Complete the installation wizard:
-   - Site Title
-   - Admin Username
-   - Admin Password
-   - Admin Email
-3. Click "Install WordPress"
-
-**2. Configure the Revalidation Plugin**
-
-The `next-revalidate` plugin is pre-installed and activated.
-
-1. Go to WordPress Admin → **Settings** → **Next.js Revalidation**
-2. Enter your **Next.js URL** (e.g., `https://next-wp-xxx.up.railway.app`)
-3. Enter the **Webhook Secret**:
-   - In Railway, go to your Next.js service → Variables
-   - Copy the `WORDPRESS_WEBHOOK_SECRET` value
-   - Paste it in the plugin settings
-4. Click **Save**
-
-**3. Test the Setup**
-
-1. Create a test post in WordPress and publish it
-2. Visit your Next.js site - the post should appear
-3. Edit the post in WordPress
-4. Refresh the Next.js site - changes should appear (revalidation working)
-
-#### Customizing the Next.js Code
-
-By default, the template deploys from the `9d8dev/next-wp` repository. To customize:
-
-1. In Railway, click on the **Next.js service**
-2. Go to **Settings** → **Source** → **Upstream Repo**
-3. Click **"Eject"**
-4. Select your GitHub account/organization
-5. Click **"Eject service"**
-
-![CleanShot 2025-11-27 at 00 01 29@2x](https://github.com/user-attachments/assets/9e89bcc6-fcb8-412b-9611-f2ee85081ccb)
-
-Railway creates a copy of the repository in your GitHub. You can then:
-- Clone the repo locally
-- Make customizations (styling, components, pages)
-- Push changes → Railway auto-deploys
-
-### Vercel
-
-1. Click the **Deploy with Vercel** button above
-2. Fill in environment variables:
-   - `WORDPRESS_URL` - Your existing WordPress site URL
-   - `WORDPRESS_HOSTNAME` - WordPress domain (for images)
-   - `WORDPRESS_WEBHOOK_SECRET` - Generate a secure random string
-3. Deploy and wait for build to complete
-4. Install the revalidation plugin on your WordPress site
-5. Configure the plugin with your Vercel deployment URL
-
-### Local Development
-
-```bash
-# Install dependencies
-pnpm install
-
-# Copy environment template
-cp .env.example .env.local
-
-# Configure your WordPress connection in .env.local
-# Then start the dev server
-pnpm dev
-```
-
-**Required:** Your WordPress site must have the REST API enabled (default since WP 4.7).
-
-## WordPress API Functions
-
-All WordPress interactions are centralized in `lib/wordpress.ts`:
-
-### Posts
-```typescript
-getRecentPosts(filters?)                    // Recent posts (max 100)
-getPostsPaginated(page, perPage, filters?)  // Paginated posts with headers
-getPostBySlug(slug)                         // Single post by slug (with _embed)
-getPostById(id)                             // Single post by ID
-getAllPostSlugs()                            // All slugs (for static generation)
-getAllPostsForSitemap()                      // All slugs + modified dates
-```
-
-### Taxonomies
-```typescript
-getAllCategories()                           // All categories
-getCategoryById(id)                         // Category by ID
-getCategoryBySlug(slug)                     // Category by slug
-getAllTags()                                // All tags
-getTagById(id)                              // Tag by ID
-getTagBySlug(slug)                          // Tag by slug
-getPostsByCategory(id)                      // Posts in category
-getPostsByTag(id)                           // Posts with tag
-getTagsByPost(postId)                       // Tags on a post
-```
-
-### Authors & Pages
-```typescript
-getAllAuthors()                              // All authors
-getAuthorById(id)                           // Author by ID
-getAuthorBySlug(slug)                       // Author by slug
-getPostsByAuthor(id)                        // Posts by author
-getAllPages()                               // All pages
-getPageById(id)                             // Page by ID
-getPageBySlug(slug)                         // Page by slug
-```
-
-### Paginated Queries
-```typescript
-getPostsByCategoryPaginated(categoryId, page, perPage)
-getPostsByTagPaginated(tagId, page, perPage)
-getPostsByAuthorPaginated(authorId, page, perPage)
-```
-
-### Search
-```typescript
-searchCategories(query)                     // Search categories
-searchTags(query)                           // Search tags
-searchAuthors(query)                        // Search authors
-```
-
-### Example Usage
-```typescript
-import { getPostsPaginated } from "@/lib/wordpress";
-
-const { data: posts, headers } = await getPostsPaginated(1, 9, {
-  category: "news",
-  search: "nextjs"
-});
-
-console.log(`Found ${headers.total} posts across ${headers.totalPages} pages`);
-```
-
-## Cache Revalidation
-
-The starter uses Next.js cache tags for efficient revalidation:
-
-1. **Install the plugin** - Download [next-revalidate.zip](https://github.com/9d8dev/next-wp/releases/latest/download/next-revalidate.zip) and upload to WordPress
-2. **Configure** - Go to Settings > Next.js Revalidation
-3. **Set URL** - Enter your Next.js site URL
-4. **Set secret** - Use the same `WORDPRESS_WEBHOOK_SECRET` value
-
-When content changes in WordPress, only affected pages are revalidated.
-
-> **Note:** If using the Railway template, the plugin is pre-installed automatically.
-
-## Customization
+Przy uruchomionym podglądzie produkcyjnym:
 
-### Site Configuration
+- `pnpm audit:site` — sprawdza strony, metadane, pliki SEO i przekierowania na porcie 3001. Raport: `.site-audit.json`.
+- `pnpm audit:links` — dodatkowo przechodzi przez wszystkie strony paginacji bloga, odkryte wpisy, linki wewnętrzne, kotwice i lokalne pliki. Można podać adres docelowy: `pnpm audit:links https://luzikkielce.pl`.
+- `pnpm audit:settings` — uruchamia osobny serwer na porcie 3002 i sprawdza ustawienia bez modyfikacji prawdziwego WordPressa. Wymaga wcześniejszego builda i wolnego portu 3002.
+- `pnpm audit:seo` — dokładny audyt metadanych, HTML dla robotów AI, schematów, wszystkich wpisów i linków; nie sprawdza ani nie modyfikuje sitemapy. Opcjonalnie podaj adres frontendu i CMS, np. `pnpm audit:seo https://luzikkielce.pl https://cms.luzikkielce.pl`. Raport roboczy: `.seo-audit.json`.
+- `pnpm check:release` — sprawdza konfigurację docelowej publikacji; lokalne ustawienia mogą celowo nie spełniać wymagań produkcji.
 
-Edit `site.config.ts` for site metadata:
+Favicony i ikony mobilne odtwarza `node scripts/prepare-brand-icons.mjs`. Domyślne obrazy udostępniania znajdują się w `app/opengraph-image.jpeg`, `app/twitter-image.jpeg` i `public/luzik/brand/social.jpg`. RSS, sitemapę oraz dane SEO generuje Next.js.
 
-```typescript
-export const siteConfig = {
-  site_name: "Your Site",
-  site_domain: "yourdomain.com",
-  site_description: "Your site description"
-};
-```
+SEO edytuj w WordPressie w panelu **Rank Math**: dla artykułów w edycji wpisu, a dla strony głównej, podstron i profili instruktorów w menu **SEO podstron**. Wybierz pozycję, użyj **Edytuj fragment**, zmień tytuł lub opis i kliknij **Aktualizuj**. Zakładka społecznościowa pozwala ustawić osobny tytuł, opis i obraz udostępniania. Pozycje SEO nie tworzą dodatkowych publicznych stron WordPressa; treść podstron nadal znajduje się w Next.js.
 
-### Navigation
+Wymagane są aktywne **Rank Math SEO** oraz **Luzik SEO — Next.js** (`wordpress/luzik-seo.zip`). Integracja pobiera wyłącznie publiczne dane SEO przez `/wp-json/luzik/v1/seo`. Next.js generuje z nich tytuły, opisy, canonical, Open Graph i dyrektywy robots; strony z `noindex` pomija w sitemapie. Lokalnie zmiany widać po odświeżeniu, na produkcji cache SEO trwa 60 sekund i można go odświeżyć webhookiem. Nie trzeba ponownie kompilować strony po zmianie pól SEO. Lokalny podgląd pozostaje nieindeksowany niezależnie od ustawień Rank Math.
 
-Edit `menu.config.ts` for navigation links:
+Przeniesiono metadane 38 artykułów i 25 pozycji SEO podstron. Import zachowuje istniejące pola i nie nadpisuje późniejszych zmian. Pusty opis korzysta z aktualnej zajawki artykułu lub automatycznego opisu podstrony. W opisach kursu B i jazd doszkalających zmienne `%luzik_course_price%` oraz `%luzik_lesson_prices%` pobierają aktualne ceny z Ustawień Luzik. Rank Math ocenia treść dostępną w edytorze WordPressa, więc jego punktacja nie analizuje stałych podstron renderowanych w Next.js.
 
-```typescript
-export const mainMenu = {
-  home: "/",
-  blog: "/posts",
-  // Add more links...
-};
+`lib/luzik-legacy-seo.json` i `lib/luzik-legacy-seo.ts` pozostają zapasowym źródłem metadanych na wypadek niedostępności integracji. Przy migracji na hosting przenieś bazę WordPressa z ustawieniami Rank Math i pozycjami SEO oraz obie wtyczki. Zachowaj publiczną domenę w adresach kanonicznych i obrazach społecznościowych.
 
-export const contentMenu = {
-  categories: "/posts/categories",
-  tags: "/posts/tags",
-  authors: "/posts/authors",
-};
-```
+Przy przenoszeniu SEO poprawiono dwie literówki w tytułach, opisy społecznościowe skopiowane z niewłaściwego artykułu oraz cenę kursu B w opisie (teraz pobieraną z ustawień WordPressa). Własne obrazy społecznościowe z kopii znajdują się w `public/luzik/blog-social`; nie zależą od adresu lokalnego CMS. Opisy i umiejętności ośmiu profili `/team/…` zachowano w `lib/luzik-profiles.json`. Stare formularze ocen instruktorów wymagają osobnej integracji, jeśli mają wrócić.
 
-### Theming
+## Przed publikacją
 
-This project uses shadcn/ui with Tailwind CSS. Customize colors in your CSS or update the shadcn theme.
+### Animacje
 
-## Troubleshooting
+`components/site/motion-runtime.tsx` dodaje jednorazowe wejścia nagłówków i kart przy przewijaniu przez IntersectionObserver i natywne Web Animations API. Nie ukrywa treści w HTML ani nie przepisuje tekstu. Elementy w pierwszym widoku pozostają od razu widoczne; nawigacja Next.js ponownie podpina obserwację, a nowe karty galerii lub opinii są wykrywane automatycznie. Animacje są czyszczone przy zmianie strony i wyłączane przy `prefers-reduced-motion`. `app/luzik-motion.css` zawiera krótkie animacje trasy w hero, akcentów i reakcji na najechanie. Dekoracja trasy jest ukryta na telefonie. Nie dodano biblioteki animacji ani obsługi każdej klatki przewijania.
 
-### REST API not accessible
-- Ensure your WordPress site is publicly accessible
-- Check that permalinks are set (Settings > Permalinks)
-- Verify REST API at `your-site.com/wp-json/wp/v2/posts`
+### Opinie Google
 
-### Images not loading
-- Add your WordPress domain to `WORDPRESS_HOSTNAME`
-- Check `next.config.ts` has the correct `remotePatterns`
+Sekcja opinii pobiera dane bezpośrednio z **Places API (New)** przez serwerowy endpoint `/api/reviews`. Wymaga prywatnej zmiennej `GOOGLE_PLACES_API_KEY`; instrukcja aktywacji i zabezpieczenia klucza: [docs/opinie-google.md](docs/opinie-google.md). Zapytanie uruchamia się dopiero przy przewinięciu do sekcji i nie blokuje renderowania strony głównej. API zwraca maksymalnie pięć opinii według trafności, rzeczywistą średnią i liczbę ocen. Nie filtrujemy niskich ocen. Bez klucza lub przy awarii pozostaje link do wizytówki Google; przykładowe opinie usunięto. Zawartość nie jest trwale przechowywana ani cache'owana. Po aktywacji trzeba zweryfikować rzeczywiste dane i limity na docelowym hostingu.
 
-### Revalidation not working
-- Verify `WORDPRESS_WEBHOOK_SECRET` matches in both WordPress and Next.js
-- Check the plugin is activated in WordPress
-- Test the webhook endpoint at `/api/revalidate`
+### Języki
 
-### CORS errors
-- Install a CORS plugin on WordPress, or
-- Configure your server to allow requests from your Next.js domain
+Przełącznik w nagłówku i menu mobilnym obsługuje **polski, angielski, niemiecki, włoski i ukraiński**. Zgodnie z wyborem właściciela działa jak GTranslate na starej stronie: tłumaczy widok w przeglądarce, również podstrony i wpisy blogowe. Nie wymaga instalowania wtyczki językowej w WordPressie ani ręcznego tłumaczenia wpisów. Obrazy i tekst umieszczony wewnątrz zdjęć nie są tłumaczone.
 
-## Testing
+Polska strona nie pobiera skryptu tłumaczącego. Po wybraniu obcego języka ładowany jest oficjalny `https://cdn.gtranslate.net/widgets/latest/lib.min.js`; dostępność i jakość automatycznego tłumaczenia zależą od dostawcy. Wybór jest zapamiętywany w przeglądarce. Zmiana języka i przejście do kolejnej podstrony w obcej wersji wykonują pełne przeładowanie dokumentu, aby tłumacz nie kolidował z drzewem React. W polskiej wersji pozostaje nawigacja Next.js.
 
-The project uses [Vitest](https://vitest.dev/) for unit testing.
+To tłumaczenie dla odwiedzających: canonical, metadane Rank Math, HTML serwera, dane strukturalne i adresy pozostają polskie. Nie tworzymy `/en`, `/de`, `/it`, `/uk` ani `hreflang` wskazującego nieistniejące strony. Osobne indeksowane wersje językowe wymagają innego wdrożenia. Przy publikacji sprawdź dostępność zewnętrznego skryptu w docelowej przeglądarce i konfiguracji bezpieczeństwa hostingu.
 
-```bash
-pnpm test          # Run all tests
-pnpm test:watch    # Run in watch mode
-```
+Flagi przełącznika są lokalnymi wektorami SVG, więc nie zależą od obsługi emoji ani zewnętrznego serwera. `body` ma ograniczone do tego elementu `suppressHydrationWarning`, ponieważ rozszerzenie ColorZilla może dodać `cz-shortcut-listen` przed hydratacją. Nie wyłącza to kontroli zgodności komponentów strony. Przy diagnozowaniu innych ostrzeżeń warto porównać podgląd w przeglądarce bez rozszerzeń.
 
-Tests cover the core modules:
+### Konfiguracja hostingu
 
-| Module | What's tested |
-|---|---|
-| `lib/utils` | `cn()` class merging with Tailwind deduplication |
-| `lib/metadata` | `stripHtml`, `truncateHtml`, OG/Twitter metadata generation |
-| `lib/wordpress` | API fetch layer, pagination, error handling, graceful fallbacks |
-| `api/revalidate` | Webhook secret validation, content type routing, cache revalidation |
+Do zakończenia publikacji nadal potrzebne są dane SMTP i klucz Google Places API. Formularze obecnie przygotowują wiadomość w aplikacji pocztowej; nie wysyłają jej automatycznie. Integracja opinii Google i instrukcja `docs/opinie-google.md` pozostają przygotowane. Oceny instruktorów korzystają z osobnej wtyczki i `WORDPRESS_RATINGS_SECRET`.
 
-## Scripts
+Paczka Next.js powstaje przez `scripts/package-hostinger.ps1`. Zawiera kod aplikacji, aktywne grafiki i wymaganą konfigurację, bez lokalnych sekretów, testów, narzędzi roboczych i wtyczek WordPressa. Wtyczki mają własne instalatory w `wordpress/`.
 
-```bash
-pnpm dev       # Start development server
-pnpm build     # Build for production
-pnpm start     # Start production server
-pnpm lint      # Run ESLint
-pnpm test      # Run tests
-```
+1. Przenieś WordPressa wraz ze zdjęciami na publiczny serwer HTTPS. Lokalny adres `next-wp.local` nie będzie dostępny z hostingu Next.js.
+   WordPress działa jako CMS: zachowaj ustawienie **Ustawienia → Czytanie → Proś wyszukiwarki o nieindeksowanie tej witryny** (włączone w instalacji roboczej). Publiczną stronę Next.js indeksujemy osobno; jej pola Rank Math pozostają niezależne od blokady CMS. Sprawdź dyrektywy również na docelowym hostingu.
+2. Ustaw `WORDPRESS_URL`, `WORDPRESS_HOSTNAME`, `NEXT_PUBLIC_SITE_URL=https://luzikkielce.pl`, `WORDPRESS_CACHE_DISABLED=false`, `SITE_INDEXABLE=true` i `BLOG_INDEXABLE=true`. Na serwerze testowym ustaw `SITE_INDEXABLE=false`.
+3. Zainstaluj wtyczkę `wordpress/next-revalidate.zip`. Ustaw ten sam losowy `WORDPRESS_WEBHOOK_SECRET` w WordPressie i Next.js. Webhook wysyła POST na `/api/revalidate` z nagłówkiem `x-webhook-secret` i JSON-em np. `{"contentType":"post","contentId":123}`. Bez webhooka cache wpisów może odświeżać się dopiero po godzinie.
+4. Podłącz wysyłkę formularzy i sprawdź rzeczywiste dostarczenie wiadomości.
+5. Zweryfikuj politykę prywatności pod kątem docelowego hostingu, poczty i analityki.
+6. Wykonaj kontrole projektu oraz `pnpm audit:site https://luzikkielce.pl` przeciwko nowemu wdrożeniu.
+7. Zgłoś `/sitemap.xml` w Google Search Console i sprawdź indeksowanie oraz wydajność po uruchomieniu domeny.
 
-## Contributing
-
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
-## Credits
-
-Built with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), and [brijr/craft](https://craft-ds.com).
-
-Created by [Bridger Tower](https://twitter.com/bridgertower) and [Cameron Youngblood](https://twitter.com/youngbloodcyb) at [9d8](https://9d8.dev).
+Zmiany zmiennych środowiskowych wymagają ponownej kompilacji i wdrożenia. Podgląd lokalny celowo blokuje indeksowanie. Pliki po zakończonym imporcie usunięto; oryginalna kopia WordPressa jest poza tym projektem.
