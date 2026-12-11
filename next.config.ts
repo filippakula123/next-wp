@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
       { source: "/icon.svg", destination: "/icon.png", permanent: true },
       ...Object.entries(imageRedirects).map(([source, destination]) => ({ source, destination, permanent: true })),
       ...Object.entries(legacyPaths).map(([source, destination]) => ({ source, destination, permanent: true })),
+      { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
+      { source: "/post-sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/feed", destination: "/feed.xml", permanent: true },
       {
         source: "/admin",

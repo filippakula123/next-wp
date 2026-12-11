@@ -20,7 +20,7 @@ export async function HomeImportantPlaces() {
           <aside className="home-places-info">
             <span className="home-icon"><MapPin size={25} aria-hidden="true" /></span>
             <h3>Zacznij w centrum Kielc</h3>
-            <p>{contact.address === luzikContactData.address && contact.floor === luzikContactData.floor ? "Nasze biuro znajdziesz przy ul. Warszawskiej 4, na pierwszym piętrze." : `Nasze biuro: ${contact.address}, ${contact.floor}.`} Tutaj porozmawiamy o kursie i pomożemy Ci zacząć.</p>
+            <p>{contact.address === luzikContactData.address && contact.floor === luzikContactData.floor ? "Nasze biuro znajdziesz przy ul. Warszawskiej 6, na pierwszym piętrze." : `Nasze biuro: ${contact.address}, ${contact.floor}.`} Tutaj porozmawiamy o kursie i pomożemy Ci zacząć.</p>
             <a className="home-text-link" href={contact.mapHref} target="_blank" rel="noreferrer">Wyznacz dojazd do biura <Navigation size={17} aria-hidden="true" /></a>
             <div className="home-places-note"><strong>Przyjeżdżasz spoza Kielc?</strong><p>Przybliż mapę, sprawdź swoją okolicę i zobacz oznaczone miejsca.</p></div>
             <a className="home-text-link" href={mapUrl} target="_blank" rel="noreferrer">Otwórz pełną mapę <ArrowUpRight size={18} aria-hidden="true" /></a>

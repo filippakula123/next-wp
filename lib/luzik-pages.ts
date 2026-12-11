@@ -87,7 +87,7 @@ export const luzikPages = {
     eyebrow: "Szkoła Jazdy Luzik",
     title: "Kontakt i zapisy na kurs w Kielcach",
     description:
-      "Kontakt ze Szkołą Jazdy Luzik: Kielce, ul. Warszawska 4, I piętro. Telefon +48 504 166 557, autoluzik@wp.pl. Biuro czynne pn–pt 12:00–16:00.",
+      "Kontakt ze Szkołą Jazdy Luzik: Kielce, ul. Warszawska 6, I piętro. Telefon +48 504 166 557, autoluzik@wp.pl. Biuro czynne pn–pt 12:00–16:00.",
   },
 } as const satisfies Record<string, LuzikPageContent>;
 

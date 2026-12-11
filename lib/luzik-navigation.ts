@@ -115,9 +115,9 @@ export const luzikHeaderData = {
   courseDateLabel: nextCourse.date,
   courseTimeLabel: nextCourse.time,
 
-  officeAddress: "Kielce, ul. Warszawska 4/1 piętro",
+  officeAddress: "Kielce, ul. Warszawska 6/1 piętro",
 
-  contactAddress: "Kielce, ul. Warszawska 4",
+  contactAddress: "Kielce, ul. Warszawska 6",
 
   phoneLabel: "+48 504 166 557",
   phoneHref: "tel:+48504166557",

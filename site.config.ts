@@ -11,7 +11,7 @@ const isLocalPreview = ["localhost", "127.0.0.1", "[::1]"].includes(configuredUr
 export const siteConfig: SiteConfig = {
   site_name: "Szkoła Jazdy Luzik",
   site_description:
-    "Szkoła Jazdy Luzik w Kielcach. Kursy B, B automat, A, A1, A2 i AM, jazdy doszkalające i pomoc w formalnościach. Biuro: ul. Warszawska 4.",
+    "Szkoła Jazdy Luzik w Kielcach. Kursy B, B automat, A, A1, A2 i AM, jazdy doszkalające i pomoc w formalnościach. Biuro: ul. Warszawska 6.",
   // Canonicals always describe the public site, even in a localhost preview.
   site_domain: isLocalPreview ? "https://luzikkielce.pl" : configuredUrl.origin,
   site_indexable: process.env.NODE_ENV === "production" && !isLocalPreview &&

@@ -40,6 +40,9 @@ export async function getLuzikMetadata(title: string, description: string, path:
   const pathname = path.split("?")[0];
   const entry = cms?.entries[pathname];
   const base = luzikMetadata(title, description, path, image, indexable, data, !entry);
+  if (pathname === "/cennik" && entry?.title === "Cennik - Szkoła jazdy Luzik Kielce") {
+    return applyCmsSeo(base, { ...entry, title: `${luzikPages.cennik.title} | Szkoła Jazdy Luzik` }, path);
+  }
   if (!entry || !sandra || pathname !== profileHref(sandra.profile)) return applyCmsSeo(base, entry, path);
 
   // The CMS may still have SEO text from the original profile import.
