@@ -23,6 +23,8 @@ import { getLuzikSiteData } from "@/lib/luzik-settings-server";
 import { LuzikSettingsProvider } from "@/components/site/luzik-settings-provider";
 import { TranslationRuntimeLoader } from "@/components/site/translation-runtime-loader";
 import { MotionRuntime } from "@/components/site/motion-runtime";
+import LuzikLeadPopup from "@/components/luzik-lead/Popup";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.site_domain),
@@ -48,6 +50,8 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   const data = await getLuzikSiteData();
+  const wordpressOrigin = new URL(process.env.WORDPRESS_URL!).origin;
+  const gtm = process.env.NEXT_PUBLIC_GTM_ID?.trim();
   return (
     <html lang="pl" className="light">
       <head>
@@ -67,6 +71,10 @@ export default async function RootLayout({
           <LuzikSettingsProvider value={{ header: data.header, contact: data.contact }}>
           <Nav brand={<LuzikLogo dark />} />
           {children}
+          <Suspense fallback={null}><LuzikLeadPopup origin={wordpressOrigin} /></Suspense>
+          {gtm && /^GTM-[A-Z0-9]+$/.test(gtm) && <Script id="luzik-gtm" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});var tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtm.js?id=${gtm}';document.head.appendChild(tag);`}
+          </Script>}
           <Suspense fallback={null}><Footer /></Suspense>
           <TranslationRuntimeLoader />
           <MotionRuntime />

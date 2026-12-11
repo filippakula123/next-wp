@@ -82,6 +82,16 @@ export const luzikExtraLessons = [
   { category: "A, A2", description: "Kategorie motocyklowe", price: "150" },
 ] as const;
 
+export const expressCourse = {
+  slug: "ekspresowy-kurs-prawa-jazdy-kielce",
+  name: "Ekspresowy kurs prawa jazdy kat. B w Kielcach",
+  price: 4500,
+  theory: 30,
+  practice: 30,
+  practiceDays: 12,
+  image: "/luzik/courses/hyundai-white.webp",
+} as const;
+
 export function formatLuzikPrice(price: number) {
   return new Intl.NumberFormat("pl-PL").format(price);
 }

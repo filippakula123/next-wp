@@ -3,7 +3,7 @@ import { legacySeo, legacyOrganization } from "./luzik-legacy-seo";
 import { siteConfig } from "@/site.config";
 import { completedLuzikSlugs, luzikPages, type LuzikPageSlug } from "./luzik-pages";
 import { courseHref, coursePresentation, type CourseId } from "./luzik-course-details";
-import { luzikCourses } from "./luzik-offer";
+import { expressCourse, luzikCourses } from "./luzik-offer";
 import { instructorPlaceholder, luzikTeam, luzikOfficeTeam } from "./luzik-team";
 import { luzikContactData } from "./luzik-contact";
 import { galleryPhotos } from "./luzik-gallery";
@@ -82,6 +82,7 @@ export function pageSchema(slug?: LuzikPageSlug, courses: readonly LuzikCourse[]
   const path = slug ? `/${slug}` : "/";
   const url = publicUrl(path);
   const course = luzikCourses.find(c => courseHref(c.id) === path);
+  const isExpressCourse = slug === expressCourse.slug;
   const teamPage = slug === "szkola-jazdy-luzik-instruktorzy";
   const galleryPage = slug === "galeria";
   const listPage = slug === "cennik" || slug === "kursy-prawa-jazdy";
@@ -89,13 +90,18 @@ export function pageSchema(slug?: LuzikPageSlug, courses: readonly LuzikCourse[]
   const graph: Record<string, unknown>[] = [{ "@type": galleryPage ? "ImageGallery" : slug === "kontakt" ? "ContactPage" : slug === "o-nas" ? "AboutPage" : teamPage || listPage ? "CollectionPage" : "WebPage",
     "@id": `${url}#webpage`, url, name, description: slug ? pageDescription(slug, data) : siteConfig.site_description, inLanguage: "pl-PL", isPartOf: { "@id": websiteId }, about: { "@id": schoolId },
     ...(slug ? { breadcrumb: { "@id": `${url}#breadcrumbs` } } : {}),
-    ...(course ? { mainEntity: { "@id": `${url}#course` } } : teamPage || listPage ? { mainEntity: { "@id": `${url}#list` } } : slug === "kontakt" ? { mainEntity: { "@id": schoolId } } : {}),
+    ...(course || isExpressCourse ? { mainEntity: { "@id": `${url}#course` } } : teamPage || listPage ? { mainEntity: { "@id": `${url}#list` } } : slug === "kontakt" ? { mainEntity: { "@id": schoolId } } : {}),
   }];
   if (slug) graph.push({ "@type": "BreadcrumbList", "@id": `${url}#breadcrumbs`, itemListElement: [
     { "@type": "ListItem", position: 1, name: "Strona główna", item: publicUrl("/") },
     { "@type": "ListItem", position: 2, name, item: url },
   ] });
   if (course) graph.push(courseSchema(course.id, courses));
+  if (isExpressCourse) graph.push({
+    "@type": "Course", "@id": `${url}#course`, url, name, description: luzikPages[expressCourse.slug].description,
+    courseCode: "B", inLanguage: "pl", image: publicUrl(expressCourse.image), provider: { "@id": schoolId },
+    offers: { "@type": "Offer", price: expressCourse.price, priceCurrency: "PLN", url, seller: { "@id": schoolId } },
+  });
   if (slug === "blog") graph.push({ "@type": "Blog", "@id": `${url}#blog`, url, name, inLanguage: "pl-PL", publisher: { "@id": schoolId } });
   if (galleryPage) {
     graph[0].image = galleryPhotos.map(photo => ({ "@type": "ImageObject", contentUrl: publicUrl(photo.src), name: photo.title, description: photo.caption || photo.alt, width: photo.width, height: photo.height }));

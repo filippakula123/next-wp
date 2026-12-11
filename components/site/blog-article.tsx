@@ -23,7 +23,7 @@ export async function BlogArticle({ post, related, categories, latest, neighbour
   }
   const content = articleHeadings(articleImages(articleLinks(post.content.rendered, linkedSlugs)));
   const sections = articleSections(content.html);
-  return <main id="main-content" className="luzik-blog-page">
+  return <main id="main-content" className="luzik-blog-page" data-luzik-blog-post>
     <JsonLd data={postSchema(post)} />
     <header className="luzik-article-hero"><div className="luzik-container">
       <nav className="luzik-breadcrumbs" aria-label="Ścieżka nawigacji"><Link href="/">Strona główna</Link><ChevronRight size={14} aria-hidden="true" /><Link href="/blog">Blog</Link><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">Artykuł</span></nav>

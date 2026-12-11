@@ -1,3 +1,5 @@
+import { expressCourse, formatLuzikPrice } from "./luzik-offer";
+
 export interface LuzikPageContent {
   title: string;
   description: string;
@@ -16,6 +18,10 @@ export const luzikPages = {
     title: "Prawo jazdy kategorii B w Kielcach",
     description:
       "Kurs prawa jazdy kat. B w Kielcach: 30 godzin teorii i 30 godzin jazdy na Hyundai i20. Poznaj instruktorów, zakres szkolenia i cenę kursu w Luziku.",
+  },
+  [expressCourse.slug]: {
+    title: expressCourse.name,
+    description: `Ekspresowy kurs kat. B w Szkole Jazdy Luzik w Kielcach. ${expressCourse.practice} godzin jazd już w ${expressCourse.practiceDays} dni od zakończenia teorii. Cena ${formatLuzikPrice(expressCourse.price)} zł. Sprawdź harmonogram i zapisy.`,
   },
   "jazdy-doszkalajace": {
     eyebrow: "Szkoła Jazdy Luzik",
@@ -90,6 +96,7 @@ export type LuzikPageSlug = keyof typeof luzikPages;
 // Unfinished sections remain available in navigation but are not submitted for indexing.
 export const completedLuzikSlugs: readonly LuzikPageSlug[] = [
   "kursy-prawa-jazdy", "kursy-prawa-jazdy-kategorii-b", "kursy-prawa-jazdy-kategorii-b-automat",
+  expressCourse.slug,
   "kursy-prawa-jazdy-kategorii-a", "kursy-prawa-jazdy-kategorii-a1", "kursy-prawa-jazdy-kategorii-a2",
   "kursy-prawa-jazdy-kategorii-am", "jazdy-doszkalajace", "badania-lekarskie-na-prawo-jazdy-kielce",
   "cennik", "o-nas", "szkola-jazdy-luzik-instruktorzy", "kontakt", "galeria", "blog",

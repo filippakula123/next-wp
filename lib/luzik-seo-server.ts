@@ -11,6 +11,9 @@ import { getLuzikSiteData } from "./luzik-settings-server";
 import { parseCmsSeo, applyCmsSeo } from "./luzik-cms-seo";
 import { blogIndexable, postTitle, postExcerpt, postHref } from "./luzik-blog";
 import type { Post } from "./wordpress.d";
+import { luzikTeam, profileHref } from "./luzik-team";
+
+const sandra = luzikTeam.find(person => person.id === "sandra-baczek");
 
 export const getCmsSeo = cache(async () => {
   const base = process.env.WORDPRESS_URL;
@@ -34,8 +37,23 @@ export const getCmsSeo = cache(async () => {
 });
 export async function getLuzikMetadata(title: string, description: string, path: string, image?: string, indexable = true, data?: LuzikSiteData) {
   const cms = await getCmsSeo();
-  const base = luzikMetadata(title, description, path, image, indexable, data, !cms?.entries[path.split("?")[0]]);
-  return applyCmsSeo(base, cms?.entries[path.split("?")[0]], path);
+  const pathname = path.split("?")[0];
+  const entry = cms?.entries[pathname];
+  const base = luzikMetadata(title, description, path, image, indexable, data, !entry);
+  if (!entry || !sandra || pathname !== profileHref(sandra.profile)) return applyCmsSeo(base, entry, path);
+
+  // The CMS may still have SEO text from the original profile import.
+  const { name } = sandra;
+  const correctName = (value?: string) => value?.replaceAll("Sandra Bączek", name);
+  return applyCmsSeo(base, {
+    ...entry,
+    title: correctName(entry.title),
+    description: correctName(entry.description),
+    socialTitle: correctName(entry.socialTitle),
+    socialDescription: correctName(entry.socialDescription),
+    twitterTitle: correctName(entry.twitterTitle),
+    twitterDescription: correctName(entry.twitterDescription),
+  }, path);
 }
 export async function getLuzikPageMetadata(slug: LuzikPageSlug, data?: LuzikSiteData) {
   data ??= await getLuzikSiteData();

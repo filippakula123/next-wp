@@ -3,8 +3,11 @@ import Link from "@/components/site/site-link";
 import { ArrowRight } from "@/components/site/icons";
 import { luzikTeam, featuredInstructors, instructorPlaceholder, profileHref } from "@/lib/luzik-team";
 
-export function SchoolTeam({ contactHref = "/kontakt", detailed = false }: { contactHref?: string; detailed?: boolean } = {}) {
-  const people = detailed ? [...featuredInstructors, ...luzikTeam.filter(person => !featuredInstructors.some(featured => featured.id === person.id))] : featuredInstructors;
+export function SchoolTeam({ contactHref = "/kontakt", detailed = false, featuredCount = featuredInstructors.length }: { contactHref?: string; detailed?: boolean; featuredCount?: number } = {}) {
+  const remaining = luzikTeam.filter(person => !featuredInstructors.some(featured => featured.id === person.id));
+  const people = detailed
+    ? [...featuredInstructors, ...remaining]
+    : [...featuredInstructors, ...remaining.filter(person => person.image !== instructorPlaceholder)].slice(0, featuredCount);
   return (
     <section id="instruktorzy" className={`home-section luzik-school-team ${detailed ? "luzik-team-detailed" : ""}`} aria-labelledby="school-team-title">
       <div className="luzik-container">
@@ -14,7 +17,7 @@ export function SchoolTeam({ contactHref = "/kontakt", detailed = false }: { con
         </div>
         <div className="luzik-team-grid">
           {people.map((person) => (
-            <article key={person.name} id={person.id}>
+            <article key={person.id} id={person.id}>
               <Link href={profileHref(person.profile)} aria-label={`Poznaj instruktora: ${person.name}`} className="luzik-team-avatar">
                 <Image src={person.image} alt={person.image === instructorPlaceholder ? "" : person.name} fill sizes="(max-width: 767px) 100vw, (max-width: 1100px) 50vw, 25vw" />
               </Link>

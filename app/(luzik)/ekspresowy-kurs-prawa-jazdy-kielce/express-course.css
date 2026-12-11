@@ -1,0 +1,48 @@
+.luzik-express-schedule {
+  background: #f6f6f7;
+}
+
+.luzik-express-intro,
+.luzik-express-comparison {
+  margin-top: 24px;
+}
+
+.luzik-express-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  color: #242a33;
+  font-size: clamp(.75rem, 1.4vw, .9375rem);
+  line-height: 1.5;
+}
+
+.luzik-express-table caption {
+  border-top: 3px solid var(--color-luzik-blue);
+  padding: 16px;
+  background: #fff;
+  text-align: left;
+  font-weight: 600;
+}
+
+.luzik-express-table :is(th, td) {
+  padding: 12px clamp(6px, 1.6vw, 18px);
+  border-bottom: 1px solid #dfe6ed;
+}
+
+.luzik-express-table :is(th, td):not(:first-child) {
+  text-align: center;
+}
+
+.luzik-express-table th:first-child {
+  text-align: left;
+}
+
+.luzik-express-table :is(thead, tfoot) {
+  background: #e2eff8;
+  font-weight: 600;
+}
+
+.luzik-express-signup {
+  padding-inline-start: 1.5rem;
+  list-style: decimal;
+}

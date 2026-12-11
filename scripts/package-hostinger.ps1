@@ -13,7 +13,7 @@ if (Test-Path -LiteralPath $archivePath) { throw "Archive already exists: $archi
 # Filter deleted Git entries; exclude tooling, tests, private env and generated caches.
 $sourceFiles = @(git -C $projectRoot ls-files --cached --others --exclude-standard | Where-Object {
     $_ -match '^(app|components|lib|public|patches)/' -or
-    $_ -in @('package.json','pnpm-lock.yaml','pnpm-workspace.yaml','next.config.ts','tsconfig.json','postcss.config.js','site.config.ts','.env.example','LICENSE')
+    $_ -in @('package.json','pnpm-lock.yaml','pnpm-workspace.yaml','next.config.ts','tsconfig.json','postcss.config.js','site.config.ts','.env.example','LICENSE','docs/popup.md')
 } | Where-Object {
     Test-Path -LiteralPath (Join-Path $projectRoot $_) -PathType Leaf
 } | Sort-Object -Unique)

@@ -1,9 +1,9 @@
 import { getLuzikSiteData } from "@/lib/luzik-settings-server";
 import Image from "@/components/site/static-image";
 import Link from "@/components/site/site-link";
-import { ArrowRight, BookOpen, CarFront, Check, ClipboardCheck, HeartPulse } from "@/components/site/icons";
+import { ArrowRight, BookOpen, CarFront, Check, ClipboardCheck, HeartPulse, Timer } from "@/components/site/icons";
 
-import { formatLuzikPrice } from "@/lib/luzik-offer";
+import { expressCourse, formatLuzikPrice } from "@/lib/luzik-offer";
 import { courseHref } from "@/lib/luzik-course-details";
 import { SubpageCta, SubpageHero } from "./subpage-hero";
 
@@ -61,6 +61,13 @@ export async function CoursesPage() {
                 </div>
               </article>
             ))}
+          </div>
+          <div className="luzik-support-panel">
+            <Timer size={30} aria-hidden="true" />
+            <div>
+              <h3><Link href={`/${expressCourse.slug}`}>Ekspresowy kurs kat. B</Link></h3>
+              <p>{expressCourse.practice} godzin jazd już w {expressCourse.practiceDays} dni od zakończenia teorii. Sprawdź cenę, przykładowy harmonogram i zapisy.</p>
+            </div>
           </div>
           <p className="luzik-offer-note">Interesuje Cię szkolenie B1? W naszej ofercie jest również szkolenie obejmujące wyłącznie prowadzenie samochodu. <Link href="/kontakt">Zapytaj nas o szczegóły.</Link></p>
         </div>

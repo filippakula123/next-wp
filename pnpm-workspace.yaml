@@ -37,15 +37,15 @@ overrides:
   "nanoid@>=3.0.0 <3.3.18": "3.3.19"
   "browserslist@>=4.0.0 <4.28.7": "4.28.7"
   "@humanfs/node@>=0.16.0 <0.16.8": "0.16.8"
-  "js-yaml@>=4.0.0 <4.3.2": "4.3.2"
+  "js-yaml@>=4.0.0 <4.3.3": "4.3.3"
   "source-map-js@>=1.0.0 <1.2.2": "1.2.2"
   "sharp@>=0.35.0 <0.35.5": "0.35.5"
   "decode-uri-component@<0.5.1": "0.5.1"
-  "cross-spawn@>=7.0.0 <7.1.0": "7.1.0"
+  "cross-spawn@>=7.0.0 <7.1.1": "7.1.1"
   "flatted@>=3.0.0 <3.5.0": "3.5.0"
   # Some ESLint rules still use the callable CommonJS API from minimatch 3.
   # The two reported minimatch CVEs affect versions 7 and newer.
   "minimatch@>=3.0.0 <3.1.5": "3.1.5"
-  "minimatch@>=7.0.0 <11.0.8": "11.0.8"
+  "minimatch@>=7.0.0 <11.0.10": "11.0.10"
 patchedDependencies:
   braces@3.0.3: patches/braces@3.0.3.patch

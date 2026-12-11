@@ -1,3 +1,5 @@
+import { expressCourse } from "./luzik-offer";
+
 export interface NavigationLink {
   label: string;
   href: string;
@@ -25,6 +27,7 @@ const courseGroups: readonly NavigationGroup[] = [
     links: [
       { label: "Kategoria B", href: "/kursy-prawa-jazdy-kategorii-b", description: "Twój pierwszy krok za kierownicą" },
       { label: "Kategoria B automat", href: "/kursy-prawa-jazdy-kategorii-b-automat", description: "Nauka jazdy z automatyczną skrzynią" },
+      { label: "Ekspresowy kurs kat. B", href: `/${expressCourse.slug}`, description: "Intensywny harmonogram jazd" },
     ],
   },
   {

@@ -57,7 +57,7 @@ export function AboutPage() {
       </section>
 
       <section className="luzik-about-statistics" aria-label="Szkoła Jazdy Luzik w liczbach"><div className="luzik-container">{statistics.map((statistic) => <div key={statistic.label}><strong>{statistic.value}</strong><span>{statistic.label}</span></div>)}</div></section>
-      <SchoolTeam />
+      <SchoolTeam featuredCount={6} />
       <SubpageCta />
     </main>
   );
