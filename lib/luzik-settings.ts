@@ -20,7 +20,8 @@ export function buildLuzikSiteData(input: unknown = {}) {
   const rawPhone = text("phone", luzikHeaderData.phoneLabel);
   const phoneLabel = /^\+?[0-9 ()-]{7,30}$/.test(rawPhone) ? rawPhone : luzikHeaderData.phoneLabel;
   const rawEmail = text("email", luzikHeaderData.email);
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : luzikHeaderData.email;
+  const legacyEmail = ["autoluzik@wp.pl", "mail@luzikkielce.pl"].includes(rawEmail.toLowerCase());
+  const email = !legacyEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : luzikHeaderData.email;
   const address = text("address", luzikContactData.address);
   const floor = text("floor", luzikContactData.floor);
   const contact = { ...luzikContactData, address, floor, mapEmbedSrc: address === luzikContactData.address ? luzikContactData.mapEmbedSrc : `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`, hours: text("hours", luzikContactData.hours), opens: time("opens", luzikContactData.opens), closes: time("closes", luzikContactData.closes), account: text("account", luzikContactData.account), bank: text("bank", luzikContactData.bank), mapHref: url("map_url", luzikContactData.mapHref) };

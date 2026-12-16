@@ -1,4 +1,5 @@
 import { expressCourse, formatLuzikPrice } from "./luzik-offer";
+import { luzikOfficeEmail } from "./luzik-email";
 
 export interface LuzikPageContent {
   title: string;
@@ -69,7 +70,7 @@ export const luzikPages = {
     eyebrow: "Szkoła Jazdy Luzik",
     title: "Instruktorzy nauki jazdy w Kielcach",
     description:
-      "Poznaj sześciu instruktorów Szkoły Jazdy Luzik w Kielcach. Zobacz zdjęcia zespołu, kategorie B i B automat, biuro oraz samochody szkoleniowe.",
+      "Poznaj instruktorów Szkoły Jazdy Luzik w Kielcach. Zobacz zdjęcia zespołu, sprawdź kategorie prawa jazdy i wybierz instruktora dla siebie.",
   },
   galeria: {
     eyebrow: "Szkoła Jazdy Luzik",
@@ -87,7 +88,7 @@ export const luzikPages = {
     eyebrow: "Szkoła Jazdy Luzik",
     title: "Kontakt i zapisy na kurs w Kielcach",
     description:
-      "Kontakt ze Szkołą Jazdy Luzik: Kielce, ul. Warszawska 6, I piętro. Telefon +48 504 166 557, autoluzik@wp.pl. Biuro czynne pn–pt 12:00–16:00.",
+      `Kontakt ze Szkołą Jazdy Luzik: Kielce, ul. Warszawska 6, I piętro. Telefon +48 504 166 557, ${luzikOfficeEmail}. Biuro czynne pn–pt 12:00–16:00.`,
   },
 } as const satisfies Record<string, LuzikPageContent>;
 

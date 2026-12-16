@@ -6,6 +6,15 @@ vi.mock("@/lib/luzik-seo-server", () => ({ getCmsSeo: vi.fn(async () => undefine
 const post = { id: 1, slug: "nauka-jazdy", title: { rendered: "Kurs &amp; egzamin" }, excerpt: { rendered: "<p>Porady dla kierowców.</p>" }, content: { rendered: "<p>Przykładowa treść artykułu.</p>" }, date_gmt: "2026-10-08T08:00:00", modified_gmt: "2026-10-08T09:00:00", _embedded: { author: [{ name: "Autor" }] } } as Post;
 
 describe("Blog SEO and WordPress content", () => {
+  it("uses the restored cover in social cards and schema until the CMS replaces it", () => {
+    const name = "Wada-wzroku-a-prawo-jazdy-–-najwazniejsze-informacje-dla-przyszlych-kierowcow-1024x684-1.jpg";
+    const withCover = (file: string) => ({ ...post, _embedded: { "wp:featuredmedia": [{ source_url: "https://cms.luzikkielce.pl/wp-content/uploads/2026/02/" + file }] } }) as Post;
+    for (const file of [name, encodeURI(name)]) {
+      expect(postSchema(withCover(file))["@graph"][0]).toMatchObject({ image: "https://luzikkielce.pl/luzik/wada-wzroku-a-prawo-jazdy.jpg" });
+      expect(JSON.stringify(postMetadata(withCover(file)).openGraph)).toContain("/luzik/wada-wzroku-a-prawo-jazdy.jpg");
+    }
+    expect(postSchema(withCover("new.jpg"))["@graph"][0]).toMatchObject({ image: "https://cms.luzikkielce.pl/wp-content/uploads/2026/02/new.jpg" });
+  });
   it("adds FAQ markup only for actual question and answer details blocks", () => {
     const html = '<details class="wp-block-details"><summary>Czy muszę dodać FAQ?</summary><p>Nie, <strong>jest opcjonalne</strong>.</p></details>';
     expect(articleFaqs(html)).toEqual([{ question: "Czy muszę dodać FAQ?", answer: "Nie, jest opcjonalne." }]);

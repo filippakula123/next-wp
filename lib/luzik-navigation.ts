@@ -1,4 +1,5 @@
 import { expressCourse } from "./luzik-offer";
+import { luzikOfficeEmail } from "./luzik-email";
 
 export interface NavigationLink {
   label: string;
@@ -122,7 +123,7 @@ export const luzikHeaderData = {
   phoneLabel: "+48 504 166 557",
   phoneHref: "tel:+48504166557",
 
-  email: "autoluzik@wp.pl",
+  email: luzikOfficeEmail,
 
   registrationHref: "/kontakt",
 

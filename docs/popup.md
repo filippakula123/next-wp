@@ -1,19 +1,10 @@
-# Formularze Luzika na Hostingerze
+# Formularze i skrzynka Luzika
 
-Nowy WordPress przechowuje konfigurację formularzy **Contact Form** (5869) i **Zgłoszenie z popupu Luzik** (5871). Strona kontaktowa i podstrony ofert osadzają pierwszy formularz. Popup osadza drugi formularz, z wyborem spośród trzech ofert.
+Formularz kontaktowy, formularze na stronach kursów i popup wysyłają zgłoszenia przez `POST /api/lead` w aplikacji Next.js. WordPress nadal dostarcza treści i wpisy na blogu.
 
-Aby uruchomić integrację, w nowym WordPressie muszą być aktywne WPForms i **Luzik — osadzanie WPForms**. Ten drugi moduł jest w osobnej paczce przeznaczonej do instalacji w kokpicie WordPressa. ZIP aplikacji Next.js wgraj do aplikacji Node.js na Hostingerze. Zachowaj istniejące zmienne środowiskowe WordPressa i ustaw faktyczny adres frontendu w `NEXT_PUBLIC_SITE_URL`.
+1. W hPanel otwórz ustawienia aplikacji `luzikkielce.pl` i przejdź do **Zmienne środowiskowe**. Ustaw `LUZIK_SMTP_PASSWORD` na aktualne hasło skrzynki `biuro@luzikkielce.pl`. Hasło wpisz tylko w panelu. Po zmianie hasła skrzynki zaktualizuj tę samą zmienną.
+2. Wdróż ponownie aplikację. Backend łączy się z `smtp.hostinger.com` na porcie 465 przez TLS. Jeśli połączenie zostanie przerwane przed rozpoczęciem wysyłki, backend może użyć portu 587 z obowiązkowym STARTTLS. Logowanie, nadawca i odbiorca to `biuro@luzikkielce.pl`. Kliknięcie **Odpowiedz** w wiadomości wybiera adres podany w formularzu.
+3. Wyślij oznaczone testy z popupu i strony kontaktowej. Sprawdź oba w poczcie internetowej Hostinger, również w Spamie.
+4. Aby przekazywać wiadomości na dodatkowy adres, w części **E-maile → luzikkielce.pl → Spedytorzy** utwórz regułę dla skrzynki `biuro`. Pozostaw włączone zapisywanie kopii w skrzynce źródłowej i potwierdź link na skrzynce docelowej. [Instrukcja Hostingera](https://www.hostinger.com/support/1583221-how-to-set-up-a-forwarder-for-hostinger-email/).
 
-## Konfiguracja na docelowych domenach
-
-Po uruchomieniu WordPressa na `cms.luzikkielce.pl` ustaw w aplikacji Next.js `WORDPRESS_URL=https://cms.luzikkielce.pl`, `WORDPRESS_HOSTNAME=cms.luzikkielce.pl`, `NEXT_PUBLIC_SITE_URL=https://luzikkielce.pl`, `SITE_INDEXABLE=true` i `BLOG_INDEXABLE=true`. Zbuduj aplikację ponownie, żeby nowe adresy pojawiły się w metadanych i formularzach. Na adresie testowym zachowaj `SITE_INDEXABLE=false`. Po przełączeniu publicznej domeny sprawdź `/robots.txt`, `/sitemap.xml` i oba formularze.
-
-## Gdzie trafiają zgłoszenia
-
-Dane trafiają bezpośrednio do WordPressa. WPForms wysyła powiadomienia na adres wskazany w **Ustawienia → Powiadomienia** każdego formularza. W WPForms Lite odbiorca odczytuje zgłoszenia w poczcie. Podczas testu oba formularze mają odbiorcę testowego. Po potwierdzeniu doręczenia ustaw **autoluzik@wp.pl** w obu formularzach i sprawdź folder Odebrane w docelowej skrzynce. Transport poczty jest ustawiany osobno w WP Mail SMTP.
-
-## Pomiar popupu
-
-Popup otwiera się po 6 sekundach na stronie i po 9 sekundach we wpisie blogowym. Domyślnie pojawia się raz na adres w obrębie karty. Po przyjęciu zgłoszenia przez WPForms strona wyświetla odpowiednie podziękowanie. Potwierdzenie w formularzu dotyczy przyjęcia zgłoszenia. Doręczenie powiadomienia sprawdza się w skrzynce.
-
-Zdarzenia do Google Tag Managera to `luzik_popup_view`, `luzik_popup_offer_select`, `luzik_popup_form_start` i `generate_lead`. Po potwierdzeniu kontenera ustaw `NEXT_PUBLIC_GTM_ID` i przebuduj aplikację. W GTM podłącz potwierdzony strumień GA4, ustaw zgody i reguły zdarzeń z warunkiem `form_id = luzik_popup`. Sprawdź w DebugView, czy pojedyncze zgłoszenie daje jedno zdarzenie `generate_lead` i czy odświeżenie podziękowania pozostawia wynik bez zmian.
+Formularze potwierdzają wysyłkę po przyjęciu wiadomości przez SMTP. Serwer odrzuca zbyt duże zgłoszenia, żądania z innych stron i nadmiarowe próby. Limit działa w pamięci procesu Next.js. Treść zgłoszeń trafia do poczty i nie jest zapisywana w aplikacji ani wysyłana w zdarzeniach analitycznych.

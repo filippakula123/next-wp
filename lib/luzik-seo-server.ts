@@ -11,6 +11,7 @@ import { getLuzikSiteData } from "./luzik-settings-server";
 import { parseCmsSeo, applyCmsSeo } from "./luzik-cms-seo";
 import { blogIndexable, postTitle, postExcerpt, postHref } from "./luzik-blog";
 import type { Post } from "./wordpress.d";
+import { postCover } from "./wordpress-media";
 import { luzikTeam, profileHref } from "./luzik-team";
 
 const sandra = luzikTeam.find(person => person.id === "sandra-baczek");
@@ -65,6 +66,6 @@ export async function getLuzikPageMetadata(slug: LuzikPageSlug, data?: LuzikSite
   return getLuzikMetadata(page.title, description, `/${slug}`, course ? coursePresentation[course.id].image : undefined, completedLuzikSlugs.includes(slug) && (slug !== "blog" || blogIndexable), data);
 }
 export async function getPostMetadata(post: Post) {
-  const metadata = await getLuzikMetadata(postTitle(post), postExcerpt(post), postHref(post.slug), post._embedded?.["wp:featuredmedia"]?.[0]?.source_url, blogIndexable);
+  const metadata = await getLuzikMetadata(postTitle(post), postExcerpt(post), postHref(post.slug), postCover(post)?.source_url, blogIndexable);
   return { ...metadata, openGraph: { ...metadata.openGraph, type: "article" as const, publishedTime: post.date_gmt + "Z", modifiedTime: post.modified_gmt + "Z" } };
 }

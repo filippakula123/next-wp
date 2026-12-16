@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { formId, offerIds, offers, privacyPath, thankYouPaths, type Offer } from './config';
+import { formId, offers, privacyPath, thankYouPaths, type Offer } from './config';
 import styles from './lead.module.css';
-import WpForm from './WpForm';
+import LeadForm from './LeadForm';
 
 type PageType = 'page' | 'blog_post';
 type LeadEvent = 'luzik_popup_view' | 'luzik_popup_offer_select' | 'luzik_popup_form_start' | 'generate_lead';
@@ -52,22 +52,20 @@ function getPageType(path: string): PageType {
   return isArticle ? 'blog_post' : 'page';
 }
 
-export default function LuzikLeadPopup({ origin }: { origin: string }) {
+export default function LuzikLeadPopup() {
   const pathname = usePathname();
   const path = pathname?.replace(/\/+$/, '') || '/';
 
-  if (!pathname || thankYouPaths.has(path)) return null;
+  if (!pathname || thankYouPaths.has(path) || path === '/kontakt' || path === privacyPath) return null;
 
   // Route changes dispose of both the timer and the old form.
-  return <PagePopup key={path} path={path} origin={origin} />;
+  return <PagePopup key={path} path={path} />;
 }
 
-function PagePopup({ path, origin }: { path: string; origin: string }) {
+function PagePopup({ path }: { path: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const completed = useRef(false);
-  const started = useRef(false);
   const [pageType, setPageType] = useState<PageType>('page');
-  const [offer, setOffer] = useState<Offer>();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -99,7 +97,9 @@ function PagePopup({ path, origin }: { path: string; origin: string }) {
           schedule(9000);
           return;
         }
-        if (!modal?.isConnected) return;
+        // Do not cover an active course form, mobile menu or gallery.
+        if (!modal?.isConnected || document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]') ||
+            document.activeElement?.matches('input, textarea, select, iframe, [contenteditable="true"]')) return;
         modal.showModal();
         setOpen(true);
         setPageType(type);
@@ -118,25 +118,12 @@ function PagePopup({ path, origin }: { path: string; origin: string }) {
     };
   }, [path]);
 
-  function handleFormEvent(event: string, value: unknown) {
-    const selected = offerIds.find(id => offers[id].label === value);
-    if (event === 'offer' && selected) {
-      setOffer(selected);
-      track('luzik_popup_offer_select', pageType, selected);
-    }
-    if (event === 'start' && !started.current) {
-      started.current = true;
-      track('luzik_popup_form_start', pageType, offer);
-    }
-    if (event !== 'success' || completed.current) return;
-    const submittedOffer = selected ?? offer;
-    if (!submittedOffer) return;
-
+  function handleSuccess(submittedOffer: Offer) {
+    if (completed.current) return;
     completed.current = true;
     markSeen('submitted');
+    if (!dialog.current?.open) return;
     const destination = offers[submittedOffer].thanks;
-    document.cookie = 'luzik_lead_received=1; Max-Age=900; SameSite=Lax; Path=' + destination +
-      (location.protocol === 'https:' ? '; Secure' : '');
     let redirected = false;
     const redirect = () => {
       if (redirected) return;
@@ -156,8 +143,10 @@ function PagePopup({ path, origin }: { path: string; origin: string }) {
         <span className={styles.brand}>Szkoła Jazdy Luzik</span>
         <h2 id="luzik-lead-heading" className={styles.heading}>Chcesz się zapisać na najbliższy kurs?</h2>
         <p className={styles.intro}>Wybierz kurs lub jazdy doszkalające i zostaw dane. Skontaktujemy się z Tobą w sprawie terminu.</p>
-        {open && <WpForm origin={origin} kind="popup" onEvent={handleFormEvent} />}
-        <p className={styles.privacy}><a href={privacyPath} target="_blank" rel="noopener noreferrer">Polityka prywatności</a></p>
+        {open && <LeadForm kind="popup"
+          onStart={offer => track('luzik_popup_form_start', pageType, offer)}
+          onOffer={offer => track('luzik_popup_offer_select', pageType, offer)}
+          onSuccess={handleSuccess} />}
       </div>
     </dialog>
   );

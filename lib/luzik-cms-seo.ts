@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/site.config";
 import { wordpressImageUnoptimized } from "./wordpress-media";
+import { luzikOfficeEmail } from "./luzik-email";
 
 export type CmsSeoEntry = {
   title?: string; description?: string; socialTitle?: string; socialDescription?: string;
@@ -9,7 +10,22 @@ export type CmsSeoEntry = {
 };
 export type CmsSeo = { version: 1; entries: Record<string, CmsSeoEntry> };
 
-const text = (value: unknown, limit: number) => typeof value === "string" && value.length <= limit ? value.replace(/<[^>]*>/g, "").trim() : undefined;
+// Only replace the generic titles imported from the original menu. A title
+// subsequently edited in WordPress takes precedence.
+const importedTitles = new Map<string, readonly [string, string]>([
+  ["/kontakt", ["Kontakt", "Kontakt i zapisy na kurs | Szkoła Jazdy Luzik w Kielcach"]],
+  ["/blog", ["Blog", "Blog o nauce jazdy i egzaminach | Luzik Kielce"]],
+  ["/galeria", ["Galeria", "Galeria zdjęć | Szkoła Jazdy Luzik w Kielcach"]],
+  ["/o-nas", ["O nas", "O nas | Szkoła Jazdy Luzik w Kielcach"]],
+  ["/szkola-jazdy-luzik-instruktorzy", ["Instruktorzy nauki jazdy - Szkoła jazdy Luzik Kielce Poznaj nas!", "Instruktorzy nauki jazdy w Kielcach | Szkoła Jazdy Luzik"]],
+  ["/kursy-prawa-jazdy-kategorii-b-automat", ["Kursy prawa jazdy kategorii B automat", "Prawo jazdy kat. B na automacie w Kielcach | Luzik"]],
+  ...["A", "A1", "A2", "AM"].map(category => [
+    `/kursy-prawa-jazdy-kategorii-${category.toLowerCase()}`,
+    [`Kursy prawa jazdy kategorii ${category}`, `Kurs prawa jazdy kat. ${category} w Kielcach | Szkoła Jazdy Luzik`],
+  ] as const),
+] as const);
+
+const text = (value: unknown, limit: number) => typeof value === "string" && value.length <= limit ? value.replace(/<[^>]*>/g, "").replace(/(?:autoluzik@wp\.pl|mail@luzikkielce\.pl)/gi, luzikOfficeEmail).trim() : undefined;
 const imageUrl = (value: unknown) => {
   if (typeof value !== "string" || !value.trim() || value.length > 2000) return undefined;
   try { const url = new URL(value, siteConfig.site_domain); return ["https:", "http:"].includes(url.protocol) && !wordpressImageUnoptimized(url.toString()) ? url.toString() : undefined; } catch { return undefined; }
@@ -30,7 +46,9 @@ export function applyCmsSeo(metadata: Metadata, entry: CmsSeoEntry | undefined, 
   if (!entry) return metadata;
   const page = Number(new URL(path, siteConfig.site_domain).searchParams.get("page"));
   const suffix = path.split("?")[0] === "/blog" && Number.isSafeInteger(page) && page > 1 ? ` — strona ${page}` : "";
-  const title = entry.title ? entry.title + suffix : undefined;
+  const imported = importedTitles.get(path.split("?")[0]);
+  const currentTitle = imported && imported[0] === entry.title ? imported[1] : entry.title;
+  const title = currentTitle ? currentTitle + suffix : undefined;
   const robots = typeof metadata.robots === "object" && metadata.robots ? metadata.robots : {};
   const baseCanonical = metadata.alternates?.canonical;
   let canonical = baseCanonical && typeof baseCanonical === "object" && !(baseCanonical instanceof URL) ? baseCanonical.url : baseCanonical;

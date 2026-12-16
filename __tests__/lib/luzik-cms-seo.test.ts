@@ -3,6 +3,12 @@ import { applyCmsSeo, parseCmsSeo } from "@/lib/luzik-cms-seo";
 import { luzikMetadata } from "@/lib/luzik-seo";
 
 describe("WordPress SEO precedence and validation", () => {
+  it("expands generic menu titles, preserves pagination and respects editor replacements", () => {
+    const blog = applyCmsSeo({}, { title: "Blog" }, "/blog?page=2");
+    expect(blog.title).toEqual({ absolute: "Blog o nauce jazdy i egzaminach | Luzik Kielce — strona 2" });
+    expect(applyCmsSeo({}, { title: "Kursy prawa jazdy kategorii A2" }, "/kursy-prawa-jazdy-kategorii-a2").openGraph?.title).toContain("A2 w Kielcach");
+    expect(applyCmsSeo({}, { title: "Nowy tytuł" }, "/blog").title).toEqual({ absolute: "Nowy tytuł" });
+  });
   it("uses edited CMS text, preserves the original H1 independently and clears old overrides", () => {
     const fallback = luzikMetadata("Tytuł strony", "Automatyczny opis", "/kontakt", undefined, true, undefined, false);
     const changed = applyCmsSeo(fallback, { title: "Nowy tytuł SEO", description: "Nowy opis SEO" }, "/kontakt");

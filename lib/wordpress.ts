@@ -50,11 +50,11 @@ export interface WordPressResponse<T> {
 const USER_AGENT = "Next.js WordPress Client";
 const CACHE_TTL = 3600; // 1 hour
 
-function wordpressCacheOptions(tags: string[]): RequestInit {
+function wordpressCacheOptions(tags: string[], revalidate = CACHE_TTL): RequestInit {
   // Local editing can bypass the persistent cache without changing production.
   return wordpressCacheDisabled()
     ? { cache: "no-store", signal: AbortSignal.timeout(10000) }
-    : { next: { tags, revalidate: CACHE_TTL } };
+    : { next: { tags, revalidate } };
 }
 
 type QueryValue = string | number | boolean | undefined;
@@ -110,7 +110,8 @@ async function wordpressFetchGraceful<T>(
 async function wordpressFetchPaginated<T>(
   path: string,
   query?: QueryParams,
-  tags: string[] = ["wordpress"]
+  tags: string[] = ["wordpress"],
+  revalidate = CACHE_TTL,
 ): Promise<WordPressResponse<T>> {
   if (!baseUrl) {
     throw new Error("WordPress URL not configured");
@@ -120,7 +121,7 @@ async function wordpressFetchPaginated<T>(
 
   const response = await fetch(url, {
     headers: { "User-Agent": USER_AGENT },
-    ...wordpressCacheOptions(tags),
+    ...wordpressCacheOptions(tags, revalidate),
   });
 
   if (!response.ok) {
@@ -144,7 +145,8 @@ async function wordpressFetchPaginated<T>(
 async function wordpressFetchPaginatedGraceful<T>(
   path: string,
   query?: QueryParams,
-  tags: string[] = ["wordpress"]
+  tags: string[] = ["wordpress"],
+  revalidate = CACHE_TTL,
 ): Promise<WordPressResponse<T[]>> {
   const emptyResponse: WordPressResponse<T[]> = {
     data: [],
@@ -154,7 +156,7 @@ async function wordpressFetchPaginatedGraceful<T>(
   if (!isConfigured) return emptyResponse;
 
   try {
-    return await wordpressFetchPaginated<T[]>(path, query, tags);
+    return await wordpressFetchPaginated<T[]>(path, query, tags, revalidate);
   } catch (error) {
     unstable_rethrow(error);
     console.warn(`WordPress paginated fetch failed for ${path}`);
@@ -171,12 +173,16 @@ export async function getPostsPaginated(
     tag?: string;
     category?: string;
     search?: string;
-  }
+  },
+  revalidate = CACHE_TTL,
 ): Promise<WordPressResponse<Post[]>> {
   const query: QueryParams = {
     _embed: true,
     per_page: perPage,
     page,
+    status: "publish",
+    orderby: "date",
+    order: "desc",
   };
 
   // Build cache tags based on filters
@@ -202,7 +208,8 @@ export async function getPostsPaginated(
   return wordpressFetchPaginatedGraceful<Post>(
     "/wp-json/wp/v2/posts",
     query,
-    cacheTags
+    cacheTags,
+    revalidate,
   );
 }
 
@@ -236,11 +243,23 @@ export async function getPostById(id: number): Promise<Post> {
   return wordpressFetch<Post>(`/wp-json/wp/v2/posts/${id}`);
 }
 
-export async function getPostNeighbours(post: Post): Promise<{ previous?: Post; next?: Post }> {
-  const base = { per_page: 1, status: "publish", orderby: "date", exclude: post.id };
+// Every article can reuse the same small, cached index instead of making
+// two different WordPress requests per article during a crawl.
+export type ArticleLink = Pick<Post, "id" | "slug" | "title">;
+export async function getPostNeighbours(post: Post): Promise<{ previous?: ArticleLink; next?: ArticleLink }> {
+  const recent = await wordpressFetchGraceful<ArticleLink[]>("/wp-json/wp/v2/posts", [], {
+    per_page: 100, status: "publish", orderby: "date", order: "desc", _fields: "id,slug,title",
+  }, ["wordpress", "posts"]);
+  if (!recent.length) return {};
+  const index = recent.findIndex(item => item.id === post.id);
+  if (index >= 0 && (index < recent.length - 1 || recent.length < 100)) {
+    return { previous: recent[index + 1], next: recent[index - 1] };
+  }
+  // Older articles and the page boundary need the date-based lookup.
+  const base = { per_page: 1, status: "publish", orderby: "date", exclude: post.id, _fields: "id,slug,title" };
   const [previous, next] = await Promise.all([
-    wordpressFetchGraceful<Post[]>("/wp-json/wp/v2/posts", [], { ...base, before: post.date, order: "desc" }, ["wordpress", "posts"]),
-    wordpressFetchGraceful<Post[]>("/wp-json/wp/v2/posts", [], { ...base, after: post.date, order: "asc" }, ["wordpress", "posts"]),
+    wordpressFetchGraceful<ArticleLink[]>("/wp-json/wp/v2/posts", [], { ...base, before: post.date, order: "desc" }, ["wordpress", "posts"]),
+    wordpressFetchGraceful<ArticleLink[]>("/wp-json/wp/v2/posts", [], { ...base, after: post.date, order: "asc" }, ["wordpress", "posts"]),
   ]);
   return { previous: previous[0], next: next[0] };
 }
@@ -257,8 +276,18 @@ export async function getPostBySlug(slug: string): Promise<Post | undefined> {
 // Article routes must distinguish an absent slug from a CMS outage. Returning
 // a false 404 during an outage could remove a valid article from search results.
 export const getPublishedPostBySlug = cache(async (slug: string): Promise<Post | undefined> => {
-  const posts = await wordpressFetch<Post[]>("/wp-json/wp/v2/posts", { slug, _embed: true, status: "publish" }, ["wordpress", "posts"]);
-  return posts[0];
+  const query = { slug, _embed: true, status: "publish" };
+  const load = (params: QueryParams) => wordpressFetch<Post[]>("/wp-json/wp/v2/posts", params, ["wordpress", "posts"]);
+  try {
+    return (await load(query))[0];
+  } catch (error) {
+    unstable_rethrow(error);
+    if (!(error instanceof WordPressAPIError) || error.status < 500) throw error;
+    // Retry once after a short delay. A distinct per_page avoids reusing
+    // the failed response memoized for this render. Slugs are unique.
+    await new Promise(resolve => setTimeout(resolve, 600));
+    return (await load({ ...query, per_page: 1 }))[0];
+  }
 });
 
 export async function getAllCategories(): Promise<Category[]> {

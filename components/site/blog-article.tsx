@@ -1,18 +1,18 @@
 import { getLuzikSiteData } from "@/lib/luzik-settings-server";
 import Image from "@/components/site/static-image";
-import { wordpressImageUnoptimized } from "@/lib/wordpress-media";
+import { postCover, wordpressImageUnoptimized } from "@/lib/wordpress-media";
 import Link from "@/components/site/site-link";
 import { ArrowLeft, ArrowRight, ChevronRight, Clock3, Phone, Search } from "@/components/site/icons";
 import type { Category, Post } from "@/lib/wordpress.d";
-import { getPostBySlug } from "@/lib/wordpress";
+import { getPostBySlug, type ArticleLink } from "@/lib/wordpress";
 import { articleImages } from "@/lib/luzik-article-images";
 import { articleHeadings, articleSections, articleLinks, blogCategory, postDate, postHref, postSchema, postTitle, readingMinutes } from "@/lib/luzik-blog";
 import { JsonLd } from "./json-ld";
 import { BlogPostCard } from "./blog-post-card";
 
-export async function BlogArticle({ post, related, categories, latest, neighbours }: { post: Post; related: Post[]; categories: Category[]; latest: Post[]; neighbours: { previous?: Post; next?: Post } }) {
+export async function BlogArticle({ post, related, categories, latest, neighbours }: { post: Post; related: Post[]; categories: Category[]; latest: Post[]; neighbours: { previous?: ArticleLink; next?: ArticleLink } }) {
   const { header: luzikHeaderData } = await getLuzikSiteData();
-  const media = post._embedded?.["wp:featuredmedia"]?.[0];
+  const media = postCover(post);
   const category = post._embedded?.["wp:term"]?.[0]?.[0];
   const linkedSlugs = [post.slug, ...related.map(item => item.slug), ...latest.map(item => item.slug)];
   // An imported editorial placeholder may refer to an older article outside the

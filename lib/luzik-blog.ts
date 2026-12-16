@@ -1,7 +1,7 @@
 import { canonicalPath } from "./luzik-redirects";
 import type { Post } from "./wordpress.d";
 import { luzikMetadata, publicUrl } from "./luzik-seo";
-import { wordpressImageUnoptimized } from "./wordpress-media";
+import { postCover, wordpressImageUnoptimized } from "./wordpress-media";
 
 export const blogIndexable = process.env.BLOG_INDEXABLE === "true";
 export const postHref = (slug: string) => `/${encodeURIComponent(slug)}`;
@@ -13,7 +13,7 @@ export function blogText(html: string) {
     return value > 0 && value <= 0x10ffff ? String.fromCodePoint(value) : match;
   }).replace(/\s+/g, " ").replace(/\s+([,.!?;:])/g, "$1").trim();
 }
-export const postTitle = (post: Post) => blogText(post.title.rendered);
+export const postTitle = (post: Pick<Post, "title">) => blogText(post.title.rendered);
 export const blogCategory = (name: string) => name === "Uncategorized" ? "Bez kategorii" : blogText(name);
 export const postExcerpt = (post: Post) => {
   const text = blogText(post.excerpt.rendered || post.content.rendered);
@@ -73,23 +73,23 @@ export function articleLinks(html: string, articleSlugs: string[]) {
     if (path === "/kursy-prawa-jazdy/jazdy-doszkalajace") path = "/jazdy-doszkalajace";
     const slug = path.slice(1);
     if (path !== url.pathname.replace(/\/$/, "") || articleSlugs.includes(slug)) path = postHref(slug);
-    else if (!/^\/(?:kursy-prawa-jazdy(?:-kategorii-[a-z0-9-]+)?|jazdy-doszkalajace|badania-lekarskie-na-prawo-jazdy-kielce|kontakt|o-nas|cennik|galeria|blog|szkola-jazdy-luzik-instruktorzy)$/.test(path)) return attribute;
+    else if (!/^\/(?:kursy-prawa-jazdy(?:-kategorii-[a-z0-9-]+)?|ekspresowy-kurs-prawa-jazdy-kielce|jazdy-doszkalajace|badania-lekarskie-na-prawo-jazdy-kielce|kontakt|o-nas|cennik|galeria|blog|szkola-jazdy-luzik-instruktorzy)$/.test(path)) return attribute;
     return `href=${quote}${path}${url.search.replace(/&/g, "&amp;")}${url.hash}${quote}`;
   });
 }
 export function postMetadata(post: Post) {
-  const image = post._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+  const image = postCover(post)?.source_url;
   const metadata = luzikMetadata(postTitle(post), postExcerpt(post), postHref(post.slug), image, blogIndexable);
   return { ...metadata, openGraph: { ...metadata.openGraph, type: "article" as const, publishedTime: post.date_gmt + "Z", modifiedTime: post.modified_gmt + "Z" } };
 }
 export function postSchema(post: Post) {
   const url = publicUrl(postHref(post.slug));
-  const image = post._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+  const image = postCover(post)?.source_url;
   const faqs = articleFaqs(post.content.rendered);
   return { "@context": "https://schema.org", "@graph": [
     { "@type": "BlogPosting", "@id": `${url}#article`, url, headline: postTitle(post), description: postExcerpt(post), inLanguage: "pl-PL", datePublished: post.date_gmt + "Z", dateModified: post.modified_gmt + "Z", mainEntityOfPage: url,
       publisher: { "@id": publicUrl("/#school") }, isPartOf: { "@id": publicUrl("/blog#blog") }, articleSection: (post._embedded?.["wp:term"]?.[0] ?? []).map(category => blogCategory(category.name)), wordCount: blogText(post.content.rendered).split(/\s+/).filter(Boolean).length,
-      ...(image && !wordpressImageUnoptimized(image) ? { image } : {}),
+      ...(image && !wordpressImageUnoptimized(image) ? { image: publicUrl(image) } : {}),
     },
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Strona główna", item: publicUrl("/") },

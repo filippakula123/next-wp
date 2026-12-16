@@ -12,6 +12,7 @@ import { googleReviewsConfigured } from "@/lib/luzik-reviews-server";
 import { HomeImportantPlaces } from "@/components/home/home-important-places";
 import { HomeHighlights } from "@/components/home/home-highlights";
 import { HomeLatestPosts } from "@/components/home/home-latest-posts";
+import { HomeSocial } from "@/components/home/home-social";
 import { StatsStrip } from "@/components/home/stats-strip";
 import { siteConfig } from "@/site.config";
 import { pageSchema } from "@/lib/luzik-seo";
@@ -34,6 +35,7 @@ export default async function HomePage() {
   <Suspense fallback={null}><HomeReviewsLoader enabled={googleReviewsConfigured()} /></Suspense>
   <Suspense fallback={null}><HomeImportantPlaces /></Suspense>
   <Suspense fallback={null}><HomeHighlights /></Suspense>
+  <HomeSocial header={data.header} />
   <Suspense fallback={null}><HomeLatestPosts /></Suspense>
 </main>
   );

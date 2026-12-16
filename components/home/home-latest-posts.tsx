@@ -4,7 +4,7 @@ import { CalendarDays, ChevronRight } from "@/components/site/icons";
 
 import { getPostsPaginated } from "@/lib/wordpress";
 import { blogText, postHref } from "@/lib/luzik-blog";
-import { wordpressImageUnoptimized } from "@/lib/wordpress-media";
+import { postCover, wordpressImageUnoptimized } from "@/lib/wordpress-media";
 import type { Post } from "@/lib/wordpress.d";
 
 function stripHtml(value: string) {
@@ -20,13 +20,11 @@ function formatPostDate(date: string) {
 }
 
 function getFeaturedImage(post: Post) {
-  const embedded = post._embedded?.["wp:featuredmedia"]?.[0];
-
-  return embedded?.source_url ?? null;
+  return postCover(post)?.source_url ?? null;
 }
 
 export async function HomeLatestPosts() {
-  const posts = (await getPostsPaginated(1, 4)).data;
+  const posts = (await getPostsPaginated(1, 2, undefined, 60)).data.slice(0, 2);
 
   return (
     <section
@@ -53,7 +51,7 @@ export async function HomeLatestPosts() {
         </div>
 
         {posts.length > 0 ? (
-          <div className={posts.length === 1 ? "mx-auto mt-12 max-w-3xl" : "mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4"}>
+          <div className={posts.length === 1 ? "mx-auto mt-12 max-w-3xl" : "mx-auto mt-12 grid max-w-5xl gap-8 sm:grid-cols-2"}>
             {posts.map((post) => {
               const title = stripHtml(post.title.rendered);
               const featuredImage = getFeaturedImage(post);
@@ -75,7 +73,7 @@ export async function HomeLatestPosts() {
                         unoptimized={wordpressImageUnoptimized(featuredImage)}
                         alt={title}
                         fill
-                        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
+                        sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1100px) 46vw, 496px"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (

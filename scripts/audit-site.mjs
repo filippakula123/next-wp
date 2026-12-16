@@ -4,6 +4,7 @@ const args = process.argv.slice(2);
 const base = new URL(args.find(arg => !arg.startsWith("--")) || "http://localhost:3001");
 const crawl = args.includes("--crawl");
 const paths = ["/", "/kursy-prawa-jazdy", "/kursy-prawa-jazdy-kategorii-b", "/kursy-prawa-jazdy-kategorii-b-automat", "/kursy-prawa-jazdy-kategorii-a", "/kursy-prawa-jazdy-kategorii-a1", "/kursy-prawa-jazdy-kategorii-a2", "/kursy-prawa-jazdy-kategorii-am", "/jazdy-doszkalajace", "/badania-lekarskie-na-prawo-jazdy-kielce", "/cennik", "/o-nas", "/szkola-jazdy-luzik-instruktorzy", "/kontakt", "/galeria", "/blog", "/polityka-prywatnosci"];
+paths.push("/ekspresowy-kurs-prawa-jazdy-kielce");
 const report = { base: base.origin, checkedAt: new Date().toISOString(), pages: [], failures: [] };
 const rendered = new Map();
 async function auditPage(path) {
@@ -93,9 +94,15 @@ for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/opengraph-
 }
 const missing = await fetch(new URL("/__audit-nieistniejaca-strona", base), { headers: { "User-Agent": "Googlebot" } });
 if (missing.status !== 404) report.failures.push(`Nieistniejąca strona: HTTP ${missing.status} zamiast 404`);
-for (const [source, target] of [["/pages", "/"], ["/pages/kontakt", "/kontakt"], ["/posts/categories", "/blog#artykuly"], ["/posts/authors", "/blog#artykuly"], ["/posts/tags", "/blog#artykuly"]]) {
+for (const [source, target] of [
+  ["/pages", "/"], ["/pages/kontakt", "/kontakt"], ["/posts/categories", "/blog#artykuly"], ["/posts/authors", "/blog#artykuly"], ["/posts/tags", "/blog#artykuly"],
+  ["/sitemap_index.xml", "/sitemap.xml"], ["/kategoria/baza-wiedzy", "/blog"],
+  ["/faqs", "/kursy-prawa-jazdy-kategorii-b#pytania"],
+  ...["post", "page", "project", "team", "testimonials", "service", "courses", "category", "local"].map(type => [`/${type}-sitemap.xml`, "/sitemap.xml"]),
+  ...["a", "a1", "a2", "am", "b", "b-automat"].map(id => [`/service/kat-${id}`, `/kursy-prawa-jazdy-kategorii-${id}`]),
+]) {
   const response = await fetch(new URL(source, base), { redirect: "manual" });
-  if (response.status !== 308 || response.headers.get("location") !== target) report.failures.push(`${source}: niepoprawne przekierowanie pozostałości szablonu`);
+  if (response.status !== 308 || response.headers.get("location") !== target) report.failures.push(`${source}: oczekiwano przekierowania 308 na ${target}`);
 }
 await writeFile(".site-audit.json", JSON.stringify(report, null, 2));
 console.log(`Sprawdzono ${report.pages.length} stron, pliki SEO i przekierowania. Błędy: ${report.failures.length}. Raport: .site-audit.json`);

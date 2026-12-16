@@ -11,6 +11,7 @@ if (!wordpressUrlValue) {
 
 const wordpressUrl = new URL(wordpressUrlValue);
 const isDevelopment = process.env.NODE_ENV === "development";
+const previewHost = { type: "host", value: "[a-z0-9-]+\\.hostingersite\\.com" } as const;
 
 if (
   wordpressUrl.protocol !== "http:" &&
@@ -43,7 +44,10 @@ const nextConfig: NextConfig = {
       ...Object.entries(imageRedirects).map(([source, destination]) => ({ source, destination, permanent: true })),
       ...Object.entries(legacyPaths).map(([source, destination]) => ({ source, destination, permanent: true })),
       { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
-      { source: "/post-sitemap.xml", destination: "/sitemap.xml", permanent: true },
+      ...["post", "page", "project", "team", "testimonials", "service", "courses", "category", "local"].map(type => ({
+        source: `/${type}-sitemap.xml`, destination: "/sitemap.xml", permanent: true,
+      })),
+      { source: "/faqs", destination: "/kursy-prawa-jazdy-kategorii-b#pytania", permanent: true },
       { source: "/feed", destination: "/feed.xml", permanent: true },
       {
         source: "/admin",
@@ -52,8 +56,18 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Keep the temporary hostname out of search, even while the deployment
+  // already has the production canonical origin and indexing settings.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/robots.txt", has: [previewHost], destination: "/preview-robots.txt" }],
+      afterFiles: [], fallback: [],
+    };
+  },
   async headers() {
-    return [{ source: "/luzik/ui-icons-:hash.svg", headers: [
+    return [{ source: "/:path*", has: [previewHost], headers: [
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ] }, { source: "/luzik/ui-icons-:hash.svg", headers: [
       { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
     ] }, { source: "/luzik/fonts/:path*", headers: [
       { key: "Cache-Control", value: "public, max-age=31536000, immutable" },

@@ -1,12 +1,12 @@
 import Image from "@/components/site/static-image";
-import { wordpressImageUnoptimized } from "@/lib/wordpress-media";
+import { postCover, wordpressImageUnoptimized } from "@/lib/wordpress-media";
 import Link from "@/components/site/site-link";
 import { ArrowRight, BookOpen, Clock3 } from "@/components/site/icons";
 import type { Post } from "@/lib/wordpress.d";
 import { blogCategory, postDate, postExcerpt, postHref, postTitle, readingMinutes } from "@/lib/luzik-blog";
 
 export function BlogPostCard({ post, featured = false }: { post: Post; featured?: boolean }) {
-  const media = post._embedded?.["wp:featuredmedia"]?.[0];
+  const media = postCover(post);
   const category = post._embedded?.["wp:term"]?.[0]?.[0];
   return <article className={`luzik-blog-card ${featured ? "luzik-blog-featured" : ""}`}>
     <Link href={postHref(post.slug)} className="luzik-blog-card-photo" aria-label={`Czytaj: ${postTitle(post)}`}>

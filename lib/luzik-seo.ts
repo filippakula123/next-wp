@@ -6,6 +6,8 @@ import { courseHref, coursePresentation, type CourseId } from "./luzik-course-de
 import { expressCourse, luzikCourses } from "./luzik-offer";
 import { instructorPlaceholder, luzikTeam, luzikOfficeTeam } from "./luzik-team";
 import { luzikContactData } from "./luzik-contact";
+import { luzikOfficeEmail } from "./luzik-email";
+import { luzikVideoProfiles } from "./luzik-social";
 import { galleryPhotos } from "./luzik-gallery";
 import { wordpressImageUnoptimized } from "./wordpress-media";
 import type { LuzikCourse, LuzikSiteData } from "./luzik-settings";
@@ -46,13 +48,13 @@ export const organizationSchema = {
   "@graph": [
     { "@type": ["LocalBusiness", "EducationalOrganization"], "@id": schoolId, name: siteConfig.site_name, url: publicUrl("/"), description: legacyOrganization.description,
       geo: { "@type": "GeoCoordinates", latitude: legacyOrganization.latitude, longitude: legacyOrganization.longitude },
-      telephone: "+48504166557", email: "autoluzik@wp.pl", logo: publicUrl("/luzik/logo.webp"), image: publicUrl("/luzik/hero.webp"),
+      telephone: "+48504166557", email: luzikOfficeEmail, logo: publicUrl("/luzik/logo.webp"), image: publicUrl("/luzik/hero.webp"),
       address: { "@type": "PostalAddress", streetAddress: "ul. Warszawska 6", addressLocality: "Kielce", postalCode: "25-306", addressCountry: "PL" },
       hasMap: luzikContactData.mapHref,
       areaServed: { "@type": "City", name: "Kielce" },
-      sameAs: ["https://www.facebook.com/Szkolajazdyluzik/", "https://www.instagram.com/luzikkielce/"],
+      sameAs: ["https://www.facebook.com/Szkolajazdyluzik/", "https://www.instagram.com/luzikkielce/", ...Object.values(luzikVideoProfiles)],
       openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: luzikContactData.opens, closes: luzikContactData.closes },
-      contactPoint: { "@type": "ContactPoint", telephone: "+48504166557", email: "autoluzik@wp.pl", contactType: "customer service", url: publicUrl("/kontakt") },
+      contactPoint: { "@type": "ContactPoint", telephone: "+48504166557", email: luzikOfficeEmail, contactType: "customer service", url: publicUrl("/kontakt") },
     },
     { "@type": "WebSite", "@id": websiteId, url: publicUrl("/"), name: siteConfig.site_name, inLanguage: "pl-PL", publisher: { "@id": schoolId } },
   ],
@@ -63,7 +65,7 @@ export function organizationSchemaFor(data: LuzikSiteData) {
   return { ...organizationSchema, "@graph": [{ ...school,
     telephone: data.header.phoneHref.replace("tel:", ""), email: data.header.email,
     address: { ...school.address, streetAddress: data.contact.address.replace(/^Kielce,\s*/, "") },
-    hasMap: data.contact.mapHref, sameAs: [data.header.facebookHref, data.header.instagramHref],
+    hasMap: data.contact.mapHref, sameAs: [data.header.facebookHref, data.header.instagramHref, ...Object.values(luzikVideoProfiles)],
     openingHoursSpecification: { ...school.openingHoursSpecification, opens: data.contact.opens, closes: data.contact.closes },
     contactPoint: { ...school.contactPoint, telephone: data.header.phoneHref.replace("tel:", ""), email: data.header.email },
   }, website] };

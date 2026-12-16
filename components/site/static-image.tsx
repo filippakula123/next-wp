@@ -2,7 +2,8 @@ import { getImageProps, type ImageProps } from 'next/image';
 
 /** Responsive Next-optimized images that do not need client effects or hydration. */
 export default function StaticImage({ preloadMedia, preload, priority, ...input }: ImageProps & { preloadMedia?: string }) {
-  const { props } = getImageProps({ ...input, loading: input.loading ?? 'lazy' });
+  const eager = (preload || priority) && !preloadMedia;
+  const { props } = getImageProps({ ...input, loading: input.loading ?? (eager ? 'eager' : 'lazy') });
   return <>
     {(preload || priority) && <link rel="preload" as="image"
       href={props.srcSet ? undefined : props.src} imageSrcSet={props.srcSet}

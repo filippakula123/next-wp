@@ -1,9 +1,9 @@
-// Audit rendered SEO/AIO without reading or changing the sitemap.
+// Compare the CMS and the sitemap with the pages rendered by the frontend.
 import { writeFile } from "node:fs/promises";
 const base = new URL(process.argv[2] || "http://localhost:3001");
 const cms = new URL(process.argv[3] || "http://next-wp.local");
 const publicOrigin = "https://luzikkielce.pl";
-const report = { checkedAt: new Date().toISOString(), base: base.origin, scope: "SEO/AIO; sitemap excluded", pages: [], errors: [], advisories: [], botChecks: [], redirects: [] };
+const report = { checkedAt: new Date().toISOString(), base: base.origin, scope: "SEO/AIO and sitemap", pages: [], errors: [], advisories: [], botChecks: [], redirects: [] };
 const decode = value => value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;/g, " ");
 const text = html => decode(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
 const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gs)].map(m => [m[1].toLowerCase(), decode(m[3])]));
@@ -17,10 +17,31 @@ const get = async (path, ua = "Googlebot", redirect = "follow") => {
 const seoResponse = await fetch(new URL("/wp-json/luzik/v1/seo", cms));
 if (!seoResponse.ok) throw Error("CMS SEO endpoint unavailable");
 const seo = await seoResponse.json();
-const posts = await fetch(new URL("/wp-json/wp/v2/posts?per_page=100&_embed=true", cms)).then(r => r.json());
+const posts = [];
+for (let page = 1; ; page++) {
+  const response = await fetch(new URL(`/wp-json/wp/v2/posts?per_page=100&_fields=slug&page=${page}`, cms));
+  if (!response.ok) throw Error("CMS posts unavailable: " + response.status);
+  posts.push(...await response.json());
+  if (page >= Number(response.headers.get("x-wp-totalpages") || 1)) break;
+}
 const postMap = new Map(posts.map(p => ["/" + p.slug, p]));
-const routes = new Set(Object.keys(seo.entries));
-routes.add("/blog");
+const { html: sitemap } = await get("/sitemap.xml");
+const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(decode(m[1])));
+const mapped = new Set(urls.map(url => url.pathname));
+if (!mapped.size || mapped.size !== urls.length) report.errors.push({ path: "/sitemap.xml", issue: "Empty or duplicate sitemap URLs" });
+for (const url of urls) if (url.origin !== publicOrigin) report.errors.push({ path: url.href, issue: "Non-public sitemap origin" });
+const routes = new Set([...Object.keys(seo.entries), ...postMap.keys(), ...mapped, "/blog", "/ekspresowy-kurs-prawa-jazdy-kielce"]);
+// WordPress retains SEO records for retired profiles. Verify these as redirects,
+// never as live copies of the destination page.
+for (const path of routes) {
+  if (mapped.has(path) || postMap.has(path) || !seo.entries[path]) continue;
+  const { response } = await get(path, "Googlebot", "manual");
+  if (response.status !== 308) continue;
+  const target = response.headers.get("location");
+  report.redirects.push({ path, status: response.status, target });
+  if (!target || !target.startsWith("/") || !mapped.has(target)) report.errors.push({ path, issue: "Retired page redirect has no public destination" });
+  routes.delete(path);
+}
 const htmlByPath = new Map();
 const images = new Set();
 const links = [];
@@ -46,6 +67,8 @@ for (const path of routes) {
   if (!/<html\b[^>]*lang="pl"/.test(html)) errors.push("Missing Polish language declaration");
   if (text(main).split(/\s+/).length < 30) errors.push("Main content missing from server HTML");
   if (!robots) errors.push("Missing robots metadata");
+  if (mapped.has(path) && robots.includes("noindex")) errors.push("Sitemap URL blocked from indexing");
+  if (!mapped.has(path) && !seo.entries[path]?.robots?.includes("noindex")) errors.push("Page missing from sitemap");
   if (seo.entries[path]?.robots?.includes("noindex") && !robots.includes("noindex")) errors.push("CMS noindex not respected");
   for (const property of ["og:title", "og:description", "og:url", "og:image"]) if (!meta.some(m => m.property === property && m.content)) errors.push("Missing " + property);
   if (!meta.some(m => m.name === "twitter:card" && m.content === "summary_large_image")) errors.push("Missing Twitter card");

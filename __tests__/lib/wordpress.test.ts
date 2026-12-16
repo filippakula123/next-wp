@@ -31,12 +31,22 @@ describe("WordPress API", () => {
   });
 
   it("loads the nearest published posts in both directions without the current post", async () => {
+    mockFetch.mockResolvedValueOnce(mockResponse([{ id: 45 }, { id: 23 }, { id: 10 }]));
+    const { getPostNeighbours } = await import("@/lib/wordpress");
+    const result = await getPostNeighbours({ id: 23 } as import("@/lib/wordpress.d").Post);
+    expect(result).toEqual({ previous: { id: 10 }, next: { id: 45 } });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(new URL(mockFetch.mock.calls[0][0]).searchParams.get("_fields")).toBe("id,slug,title");
+  });
+
+  it("uses the date-based fallback outside the cached index", async () => {
+    mockFetch.mockResolvedValueOnce(mockResponse([{ id: 45 }]));
     mockFetch.mockResolvedValueOnce(mockResponse([{ id: 10 }])).mockResolvedValueOnce(mockResponse([]));
     const { getPostNeighbours } = await import("@/lib/wordpress");
     const result = await getPostNeighbours({ id: 23, date: "2026-10-08T10:00:00" } as import("@/lib/wordpress.d").Post);
     expect(result).toEqual({ previous: { id: 10 }, next: undefined });
-    const previous = new URL(mockFetch.mock.calls[0][0]);
-    const next = new URL(mockFetch.mock.calls[1][0]);
+    const previous = new URL(mockFetch.mock.calls[1][0]);
+    const next = new URL(mockFetch.mock.calls[2][0]);
     expect(previous.searchParams.get("before")).toBe("2026-10-08T10:00:00");
     expect(previous.searchParams.get("order")).toBe("desc");
     expect(next.searchParams.get("after")).toBe("2026-10-08T10:00:00");
@@ -49,8 +59,15 @@ describe("WordPress API", () => {
   // to pick up environment variable changes
 
   describe("getPostBySlug", () => {
+    it("recovers from a transient WordPress 500 while loading an article", async () => {
+      mockFetch.mockResolvedValueOnce(mockResponse(null, { ok: false, status: 500 }))
+        .mockResolvedValueOnce(mockResponse([{ slug: "real-article" }]));
+      const { getPublishedPostBySlug } = await import("@/lib/wordpress");
+      await expect(getPublishedPostBySlug("real-article")).resolves.toMatchObject({ slug: "real-article" });
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
     it("does not turn a CMS outage into a false article 404", async () => {
-      mockFetch.mockResolvedValueOnce(mockResponse(null, { ok: false, status: 503, statusText: "Service Unavailable" }));
+      mockFetch.mockResolvedValue(mockResponse(null, { ok: false, status: 503, statusText: "Service Unavailable" }));
       const { getPublishedPostBySlug } = await import("@/lib/wordpress");
       await expect(getPublishedPostBySlug("real-article")).rejects.toThrow("Service Unavailable");
       mockFetch.mockResolvedValueOnce(mockResponse([]));
