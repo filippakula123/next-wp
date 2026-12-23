@@ -6,5 +6,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     if (typeof value === "string") query.set(key, value);
     else if (Array.isArray(value)) value.forEach(item => query.append(key, item));
   }
-  permanentRedirect(`/blog${query.size ? `?${query}` : ""}`);
+  permanentRedirect(`/blog/${query.size ? `?${query}` : ""}`);
 }

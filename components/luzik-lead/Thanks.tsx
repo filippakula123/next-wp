@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/site-link';
 import { cookies } from 'next/headers';
 import styles from './lead.module.css';
 

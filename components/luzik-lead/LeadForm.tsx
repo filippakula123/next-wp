@@ -3,18 +3,21 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { luzikOfficeEmail } from "@/lib/luzik-email";
 import { validLeadEmail } from "@/lib/luzik-lead";
+import { withPageSlash } from "@/lib/luzik-urls";
+import { trackLead } from "@/lib/luzik-analytics";
 import { offers, offerIds, privacyPath, validPhone, type Offer } from "./config";
 import styles from "./lead.module.css";
 
 type Props = {
   kind: "contact" | "popup";
   topic?: string;
+  pageType?: "page" | "blog_post";
   onStart?: (offer: Offer) => void;
   onOffer?: (offer: Offer) => void;
   onSuccess?: (offer: Offer) => void;
 };
 
-export default function LeadForm({ kind, topic, onStart, onOffer, onSuccess }: Props) {
+export default function LeadForm({ kind, topic, pageType = "page", onStart, onOffer, onSuccess }: Props) {
   const id = useId();
   const inFlight = useRef(false);
   const started = useRef(false);
@@ -63,6 +66,7 @@ export default function LeadForm({ kind, topic, onStart, onOffer, onSuccess }: P
       }
       form.reset();
       setSent(true);
+      trackLead("generate_lead", { form_id: popup ? "luzik_popup" : "luzik_contact", lead_page_type: pageType, lead_service: popup ? offer : "none" });
       if (popup) onSuccess?.(offer);
     } catch {
       setError("Brak potwierdzenia wysyłki. Skontaktuj się z biurem, jeśli problem się powtarza.");
@@ -121,7 +125,7 @@ export default function LeadForm({ kind, topic, onStart, onOffer, onSuccess }: P
           <input type="checkbox" id={`${id}-privacy`} name="privacy" required />
           <div>
             <label htmlFor={`${id}-privacy`}>Potwierdzam zapoznanie się z informacją o przetwarzaniu danych.</label>{" "}
-            <a href={privacyPath} target="_blank" rel="noopener noreferrer">Polityka prywatności</a>
+            <a href={withPageSlash(privacyPath)} target="_blank" rel="noopener noreferrer">Polityka prywatności</a>
           </div>
         </div>
         <button className={styles.button} type="submit">

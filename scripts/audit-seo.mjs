@@ -3,6 +3,7 @@ import { writeFile } from "node:fs/promises";
 const base = new URL(process.argv[2] || "http://localhost:3001");
 const cms = new URL(process.argv[3] || "http://next-wp.local");
 const publicOrigin = "https://luzikkielce.pl";
+const pageUrl = pathname => pathname.endsWith("/") || /\.[^/]+$/.test(pathname) ? pathname : pathname + "/";
 const report = { checkedAt: new Date().toISOString(), base: base.origin, scope: "SEO/AIO and sitemap", pages: [], errors: [], advisories: [], botChecks: [], redirects: [] };
 const decode = value => value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;/g, " ");
 const text = html => decode(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
@@ -24,17 +25,22 @@ for (let page = 1; ; page++) {
   posts.push(...await response.json());
   if (page >= Number(response.headers.get("x-wp-totalpages") || 1)) break;
 }
-const postMap = new Map(posts.map(p => ["/" + p.slug, p]));
-const { html: sitemap } = await get("/sitemap.xml");
+const postMap = new Map(posts.map(p => [`/${encodeURIComponent(p.slug)}/`, p]));
+const { response: sitemapResponse, html: sitemap } = await get("/sitemap.xml", "Googlebot", "manual");
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(decode(m[1])));
 const mapped = new Set(urls.map(url => url.pathname));
 if (!mapped.size || mapped.size !== urls.length) report.errors.push({ path: "/sitemap.xml", issue: "Empty or duplicate sitemap URLs" });
-for (const url of urls) if (url.origin !== publicOrigin) report.errors.push({ path: url.href, issue: "Non-public sitemap origin" });
-const routes = new Set([...Object.keys(seo.entries), ...postMap.keys(), ...mapped, "/blog", "/ekspresowy-kurs-prawa-jazdy-kielce"]);
+if (sitemapResponse.status !== 200) report.errors.push({ path: "/sitemap.xml", issue: "Sitemap must return HTTP 200 directly" });
+for (const url of urls) {
+  if (url.origin !== publicOrigin) report.errors.push({ path: url.href, issue: "Non-public sitemap origin" });
+  if (!url.pathname.endsWith("/")) report.errors.push({ path: url.href, issue: "Sitemap page missing trailing slash" });
+}
+const cmsEntries = new Map(Object.entries(seo.entries).map(([path, entry]) => [pageUrl(path), entry]));
+const routes = new Set([...cmsEntries.keys(), ...postMap.keys(), ...mapped, "/blog/", "/ekspresowy-kurs-prawa-jazdy-kielce/"]);
 // WordPress retains SEO records for retired profiles. Verify these as redirects,
 // never as live copies of the destination page.
 for (const path of routes) {
-  if (mapped.has(path) || postMap.has(path) || !seo.entries[path]) continue;
+  if (mapped.has(path) || postMap.has(path) || !cmsEntries.has(path)) continue;
   const { response } = await get(path, "Googlebot", "manual");
   if (response.status !== 308) continue;
   const target = response.headers.get("location");
@@ -47,7 +53,7 @@ const images = new Set();
 const links = [];
 const duplicates = { titles: new Map(), descriptions: new Map() };
 for (const path of routes) {
-  const { response, html } = await get(path);
+  const { response, html } = await get(path, "Googlebot", "manual");
   htmlByPath.set(path, html);
   const head = html.split("</head>")[0];
   const meta = tags(head, "meta");
@@ -68,8 +74,8 @@ for (const path of routes) {
   if (text(main).split(/\s+/).length < 30) errors.push("Main content missing from server HTML");
   if (!robots) errors.push("Missing robots metadata");
   if (mapped.has(path) && robots.includes("noindex")) errors.push("Sitemap URL blocked from indexing");
-  if (!mapped.has(path) && !seo.entries[path]?.robots?.includes("noindex")) errors.push("Page missing from sitemap");
-  if (seo.entries[path]?.robots?.includes("noindex") && !robots.includes("noindex")) errors.push("CMS noindex not respected");
+  if (!mapped.has(path) && !cmsEntries.get(path)?.robots?.includes("noindex")) errors.push("Page missing from sitemap");
+  if (cmsEntries.get(path)?.robots?.includes("noindex") && !robots.includes("noindex")) errors.push("CMS noindex not respected");
   for (const property of ["og:title", "og:description", "og:url", "og:image"]) if (!meta.some(m => m.property === property && m.content)) errors.push("Missing " + property);
   if (!meta.some(m => m.name === "twitter:card" && m.content === "summary_large_image")) errors.push("Missing Twitter card");
   if (/%(?:title|sitename|sep|excerpt|page|luzik_[a-z_]+)%|BĘDZIE LINK|docelową treść i układ odtworzymy/.test(text(main) + titles.join(" ") + descriptions.join(" "))) errors.push("Unresolved template/editor placeholder");
@@ -108,7 +114,8 @@ for (const path of routes) {
     let url; try { url = new URL(a.href, new URL(path, base)); } catch { continue; }
     if (![base.origin, publicOrigin, "https://www.luzikkielce.pl"].includes(url.origin)) continue;
     if (/^\/(?:api|_next|wp-admin|wp-json|wp-content)\b/.test(url.pathname)) continue;
-    links.push({ source: path, path: url.pathname, hash: url.hash, query: url.pathname === "/blog" && url.searchParams.has("page") ? "?page=" + url.searchParams.get("page") : "" });
+    const target = pageUrl(url.pathname);
+    links.push({ source: path, path: target, hash: url.hash, query: target === "/blog/" && url.searchParams.has("page") ? "?page=" + url.searchParams.get("page") : "" });
   }
   for (const [name, value] of [["titles", titles[0]], ["descriptions", descriptions[0]]]) {
     if (!value) continue;
@@ -140,20 +147,20 @@ for (const link of links) if (link.hash) {
 }
 for (const path of routes) if (path !== "/" && !links.some(link => link.path === path && link.source !== path)) report.errors.push({ path, issue: "No incoming internal link" });
 for (const ua of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "facebookexternalhit"]) {
-  const { response, html } = await get("/kontakt", ua);
+  const { response, html } = await get("/kontakt/", ua);
   const head = html.split("</head>")[0];
   const ok = response.status === 200 && head.includes("<title>") && head.includes('name="description"') && head.includes('property="og:image"') && /<h1\b/.test(html);
   report.botChecks.push({ ua, completeHeadAndContent: ok });
   if (!ok) report.errors.push({ path: "/kontakt", issue: "Incomplete crawler head: " + ua });
 }
-for (const path of ["/blog?search=egzamin", "/blog?category=1", "/blog?page=2"]) {
+for (const path of ["/blog/?search=egzamin", "/blog/?category=1", "/blog/?page=2"]) {
   const { response, html } = await get(path);
   const robots = tags(html, "meta").find(m => m.name === "robots")?.content;
   if (response.status !== 200) report.errors.push({ path, issue: "Blog variant HTTP " + response.status });
   if (path.includes("search=") || path.includes("category=")) { if (!robots?.includes("noindex")) report.errors.push({ path, issue: "Search/filter not noindex" }); }
   if (path.includes("page=2") && !html.includes("strona 2")) report.errors.push({ path, issue: "Pagination missing distinct title" });
 }
-for (const path of ["/pages/kontakt", "/posts/" + posts[0].slug, "/posts/authors", "/feed"]) {
+for (const path of ["/pages/kontakt/", `/posts/${encodeURIComponent(posts[0].slug)}/`, "/posts/authors/", "/feed"]) {
   const { response } = await get(path, "Googlebot", "manual");
   report.redirects.push({ path, status: response.status, target: response.headers.get("location") });
   if (response.status !== 308) report.errors.push({ path, issue: "Legacy redirect not permanent" });

@@ -71,7 +71,7 @@ export function SubpageCta({ href = "/kontakt" }: { href?: string } = {}) {
           </h2>
           <p>Dołącz do naszej grupy zadowolonych kursantów, a my pokażemy Ci co to znaczy dobra jazda!</p>
         </div>
-        <Link href={href} className="home-button">
+        <Link href={href} data-ga-registration className="home-button">
           Zapisz się na kurs<ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>

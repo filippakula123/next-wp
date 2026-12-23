@@ -5,10 +5,11 @@ import { usePathname } from 'next/navigation';
 import { formId, offers, privacyPath, thankYouPaths, type Offer } from './config';
 import styles from './lead.module.css';
 import LeadForm from './LeadForm';
+import { withPageSlash } from '@/lib/luzik-urls';
+import { getCookieConsent, subscribeCookieConsent, trackLead } from '@/lib/luzik-analytics';
 
 type PageType = 'page' | 'blog_post';
-type LeadEvent = 'luzik_popup_view' | 'luzik_popup_offer_select' | 'luzik_popup_form_start' | 'generate_lead';
-type DataLayerWindow = Window & { dataLayer?: unknown[] };
+type LeadEvent = 'luzik_popup_view' | 'luzik_popup_offer_select' | 'luzik_popup_form_start';
 
 const storagePrefix = 'luzik-lead:';
 const recentKeys = new Set<string>();
@@ -30,15 +31,11 @@ function markSeen(key: string) {
   }
 }
 
-function track(event: LeadEvent, pageType: PageType, offer?: Offer, callback?: () => void) {
-  const target = window as DataLayerWindow;
-  target.dataLayer ??= [];
-  target.dataLayer.push({
-    event,
+function track(event: LeadEvent, pageType: PageType, offer?: Offer) {
+  trackLead(event, {
     form_id: formId,
     lead_page_type: pageType,
     lead_service: offer ?? 'none',
-    ...(callback ? { eventCallback: callback, eventTimeout: 600 } : {}),
   });
 }
 
@@ -86,7 +83,7 @@ function PagePopup({ path }: { path: string }) {
 
     function schedule(delay = 6000) {
       pause();
-      if (document.visibilityState !== 'visible') return;
+      if (document.visibilityState !== 'visible' || !getCookieConsent()) return;
       visibleSince = performance.now();
       timer = window.setTimeout(() => {
         pause();
@@ -98,7 +95,7 @@ function PagePopup({ path }: { path: string }) {
           return;
         }
         // Do not cover an active course form, mobile menu or gallery.
-        if (!modal?.isConnected || document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]') ||
+        if (!modal?.isConnected || document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"], [data-cookie-banner]') ||
             document.activeElement?.matches('input, textarea, select, iframe, [contenteditable="true"]')) return;
         modal.showModal();
         setOpen(true);
@@ -110,9 +107,11 @@ function PagePopup({ path }: { path: string }) {
 
     const onVisibilityChange = () => schedule();
     document.addEventListener('visibilitychange', onVisibilityChange);
+    const unsubscribe = subscribeCookieConsent(() => schedule());
     schedule();
     return () => {
       pause();
+      unsubscribe();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       modal.close();
     };
@@ -123,7 +122,7 @@ function PagePopup({ path }: { path: string }) {
     completed.current = true;
     markSeen('submitted');
     if (!dialog.current?.open) return;
-    const destination = offers[submittedOffer].thanks;
+    const destination = withPageSlash(offers[submittedOffer].thanks);
     let redirected = false;
     const redirect = () => {
       if (redirected) return;
@@ -131,7 +130,6 @@ function PagePopup({ path }: { path: string }) {
       window.location.assign(destination);
     };
     window.setTimeout(redirect, 650);
-    track('generate_lead', pageType, submittedOffer, redirect);
   }
 
   return (
@@ -143,7 +141,7 @@ function PagePopup({ path }: { path: string }) {
         <span className={styles.brand}>Szkoła Jazdy Luzik</span>
         <h2 id="luzik-lead-heading" className={styles.heading}>Chcesz się zapisać na najbliższy kurs?</h2>
         <p className={styles.intro}>Wybierz kurs lub jazdy doszkalające i zostaw dane. Skontaktujemy się z Tobą w sprawie terminu.</p>
-        {open && <LeadForm kind="popup"
+        {open && <LeadForm kind="popup" pageType={pageType}
           onStart={offer => track('luzik_popup_form_start', pageType, offer)}
           onOffer={offer => track('luzik_popup_offer_select', pageType, offer)}
           onSuccess={handleSuccess} />}

@@ -2,6 +2,7 @@ import source from "./luzik-legacy-seo.json";
 import { legacyPaths } from "./luzik-redirects";
 import { luzikCourses } from "./luzik-offer";
 import type { LuzikSiteData } from "./luzik-settings";
+import { pagePathKey } from "./luzik-urls";
 
 type Entry = { type: string; title: string; template?: string; description?: string; noindex?: boolean; socialImage?: string; socialTitle?: string; socialDescription?: string };
 const entries: Record<string, Entry> = source.entries;
@@ -9,7 +10,7 @@ const entries: Record<string, Entry> = source.entries;
 // Rank Math's saved title/description templates survive the headless migration.
 // Generated excerpts use the current content; prices use the same CMS values as the page.
 export function legacySeo(path: string, title: string, description: string, data?: LuzikSiteData) {
-  const pathname = path.split("?")[0];
+  const pathname = pagePathKey(path);
   const original = Object.entries(legacyPaths).find(([, target]) => target === pathname)?.[0];
   const entry = entries[pathname] ?? (original ? entries[original] : undefined);
   if (!entry) return { title, description, indexable: true };

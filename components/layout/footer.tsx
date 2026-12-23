@@ -3,6 +3,7 @@ import Image from "@/components/site/static-image";
 import Link from "@/components/site/site-link";
 import { ArrowRight, ArrowUpRight, Clock3, CreditCard, Facebook, Instagram, Mail, MapPin, Phone } from "@/components/site/icons";
 import { CopyAccountButton } from "@/components/site/copy-account-button";
+import { CookieSettingsButton } from "@/components/site/cookie-consent";
 
 interface FooterLink { label: string; href: string }
 const courseLinks: readonly FooterLink[] = [
@@ -38,7 +39,7 @@ export async function Footer() {
             <p>Wybierz swój kurs. My pomożemy Ci ruszyć.</p>
           </div>
           <div className="luzik-footer-invitation-actions">
-            <Link href={header.registrationHref} className="home-button">Zapisz się na kurs <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href={header.registrationHref} data-ga-registration className="home-button">Zapisz się na kurs <ArrowRight size={18} aria-hidden="true" /></Link>
             <Link href="/kursy-prawa-jazdy" className="luzik-footer-secondary">Poznaj nasze kursy <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
           <span className="luzik-footer-road" aria-hidden="true" />
@@ -81,6 +82,7 @@ export async function Footer() {
         <div className="luzik-footer-bottom">
           <p>© {currentYear} Szkoła Jazdy Luzik.</p>
           <Link href="/polityka-prywatnosci">Polityka prywatności</Link>
+          <CookieSettingsButton />
           <p className="luzik-footer-credit">Projekt i wykonanie od podstaw: <a href="https://arribamedia.pl" target="_blank" rel="noopener noreferrer"><span translate="no">Arriba Media</span></a></p>
         </div>
       </div>

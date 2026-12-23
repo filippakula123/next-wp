@@ -59,7 +59,7 @@ export async function Nav({
           {/* Kurs */}
 
           <Link
-            href={luzikHeaderData.registrationHref}
+            href={luzikHeaderData.registrationHref} data-ga-registration
             className="group flex items-center gap-2 font-[var(--font-inter)] text-[12px] font-bold uppercase tracking-[0.01em] text-white no-underline"
           >
             <Timer
@@ -211,7 +211,7 @@ export async function Nav({
                                 <span>{item.groups ? "Twoja droga do prawa jazdy zaczyna się tutaj." : "Nauka jazdy w Kielcach. Po prostu Luzik."}</span>
                                 <a href={luzikHeaderData.phoneHref}><Phone size={16} aria-hidden="true" />{luzikHeaderData.phoneLabel}</a>
                                 <Link href={item.groups ? "/kursy-prawa-jazdy" : item.href}>{item.groups ? "Wszystkie kursy" : "O naszej szkole"}<ChevronRight size={16} aria-hidden="true" /></Link>
-                                <Link href={luzikHeaderData.registrationHref} className="luzik-header-register">Zapisz się na kurs</Link>
+                                <Link href={luzikHeaderData.registrationHref} data-ga-registration className="luzik-header-register">Zapisz się na kurs</Link>
                               </div>
                             </div>
                           </div>
@@ -238,7 +238,7 @@ export async function Nav({
             {/* CTA */}
 
             <Link
-              href={luzikHeaderData.registrationHref}
+              href={luzikHeaderData.registrationHref} data-ga-registration
               className="luzik-header-register"
             >
               Zapisz się na kurs

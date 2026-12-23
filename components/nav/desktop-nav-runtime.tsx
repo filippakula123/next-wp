@@ -2,10 +2,11 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { pagePathKey } from '@/lib/luzik-urls';
 
 /** Enhance the static header with one delegated listener instead of hydrating its content. */
 export function DesktopNavRuntime() {
-  const pathname = usePathname();
+  const pathname = pagePathKey(usePathname());
   useEffect(() => {
     const header = document.querySelector<HTMLElement>('[data-luzik-header]');
     if (!header) return;
@@ -47,10 +48,10 @@ export function DesktopNavRuntime() {
     for (const item of header.querySelectorAll<HTMLElement>('[data-nav-item]')) {
       const links = [...item.querySelectorAll<HTMLAnchorElement>('a[href]')];
       const categoryLinks = item.hasAttribute('data-nav-vehicle') ? [...item.querySelectorAll<HTMLAnchorElement>('.luzik-nav-card')] : links;
-      const active = categoryLinks.some(link => pathname === link.pathname || (link.pathname === '/blog' && pathname.startsWith('/posts/')));
+      const active = categoryLinks.some(link => pathname === pagePathKey(link.pathname) || (pagePathKey(link.pathname) === '/blog' && pathname.startsWith('/posts/')));
       item.querySelector<HTMLElement>('[data-nav-primary]')?.setAttribute('data-active', String(active));
       links.forEach(link => {
-        if (pathname === link.pathname) link.setAttribute('aria-current', 'page');
+        if (pathname === pagePathKey(link.pathname)) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
     }

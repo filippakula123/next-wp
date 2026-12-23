@@ -7,12 +7,17 @@ import { expressCourse, luzikCourses } from "./luzik-offer";
 import { instructorPlaceholder, luzikTeam, luzikOfficeTeam } from "./luzik-team";
 import { luzikContactData } from "./luzik-contact";
 import { luzikOfficeEmail } from "./luzik-email";
+import { withPageSlash } from "./luzik-urls";
 import { luzikVideoProfiles } from "./luzik-social";
 import { galleryPhotos } from "./luzik-gallery";
 import { wordpressImageUnoptimized } from "./wordpress-media";
 import type { LuzikCourse, LuzikSiteData } from "./luzik-settings";
 
-export const publicUrl = (path: string) => new URL(path, siteConfig.site_domain).toString();
+export function publicUrl(path: string) {
+  const url = new URL(path, siteConfig.site_domain);
+  if (url.origin === siteConfig.site_domain) url.pathname = withPageSlash(url.pathname);
+  return url.href;
+}
 const schoolId = publicUrl("/#school");
 const websiteId = publicUrl("/#website");
 

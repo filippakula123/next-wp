@@ -10,6 +10,7 @@ import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { useLuzikSettings } from "@/components/site/luzik-settings-provider";
 import { NavigationGroups, NavigationVehicleIcon } from "@/components/nav/navigation-groups";
 import { luzikNavigation } from "@/lib/luzik-navigation";
+import { pagePathKey } from "@/lib/luzik-urls";
 
 type MobileNavDialogProps = {
   open: boolean;
@@ -20,7 +21,7 @@ type MobileNavDialogProps = {
 
 export function MobileNavDialog({ open, onOpenChange, session, triggerRef }: MobileNavDialogProps) {
   const { header } = useLuzikSettings();
-  const pathname = usePathname();
+  const pathname = pagePathKey(usePathname());
   const [expandedGroup, setExpandedGroup] = useState<{ session: number; href: string } | null>(null);
   const expandedItem = expandedGroup?.session === session ? expandedGroup.href : null;
 
@@ -93,7 +94,7 @@ export function MobileNavDialog({ open, onOpenChange, session, triggerRef }: Mob
               </div>
             </div>
           </div>
-          <div className="luzik-mobile-action"><Link href={header.registrationHref} onClick={closeMenu} className="luzik-mobile-cta"><span>Zapisz się na kurs<small>Twój pierwszy krok do prawa jazdy</small></span><ArrowUpRight size={24} aria-hidden="true" /></Link></div>
+          <div className="luzik-mobile-action"><Link href={header.registrationHref} data-ga-registration onClick={closeMenu} className="luzik-mobile-cta"><span>Zapisz się na kurs<small>Twój pierwszy krok do prawa jazdy</small></span><ArrowUpRight size={24} aria-hidden="true" /></Link></div>
         </aside>
       </Dialog.Content>
     </Dialog.Portal>

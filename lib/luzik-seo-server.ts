@@ -13,6 +13,7 @@ import { blogIndexable, postTitle, postExcerpt, postHref } from "./luzik-blog";
 import type { Post } from "./wordpress.d";
 import { postCover } from "./wordpress-media";
 import { luzikTeam, profileHref } from "./luzik-team";
+import { pagePathKey } from "./luzik-urls";
 
 const sandra = luzikTeam.find(person => person.id === "sandra-baczek");
 
@@ -38,7 +39,7 @@ export const getCmsSeo = cache(async () => {
 });
 export async function getLuzikMetadata(title: string, description: string, path: string, image?: string, indexable = true, data?: LuzikSiteData) {
   const cms = await getCmsSeo();
-  const pathname = path.split("?")[0];
+  const pathname = pagePathKey(path);
   const entry = cms?.entries[pathname];
   const base = luzikMetadata(title, description, path, image, indexable, data, !entry);
   if (pathname === "/cennik" && entry?.title === "Cennik - Szkoła jazdy Luzik Kielce") {

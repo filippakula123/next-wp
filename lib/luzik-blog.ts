@@ -2,9 +2,10 @@ import { canonicalPath } from "./luzik-redirects";
 import type { Post } from "./wordpress.d";
 import { luzikMetadata, publicUrl } from "./luzik-seo";
 import { postCover, wordpressImageUnoptimized } from "./wordpress-media";
+import { pagePathKey, withPageSlash } from "./luzik-urls";
 
 export const blogIndexable = process.env.BLOG_INDEXABLE === "true";
-export const postHref = (slug: string) => `/${encodeURIComponent(slug)}`;
+export const postHref = (slug: string) => `/${encodeURIComponent(slug)}/`;
 export function blogText(html: string) {
   const entities: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
   return html.replace(/<[^>]*>/g, " ").replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (match, code: string) => {
@@ -67,14 +68,14 @@ export function articleLinks(html: string, articleSlugs: string[]) {
   html = html.replace(/<(p|ul|ol)\b[^>]*>\s*(?:<li\b[^>]*>\s*<\/li>\s*)*<\/\1>/gi, "");
   const pkkSlug = "profil-kandydata-na-kierowce-pkk-co-to-jest-i-jak-go-uzyskac";
   if (articleSlugs.includes(pkkSlug)) html = html.replace(/co(?:\s|&nbsp;)+to(?:\s|&nbsp;)+jest(?:\s|&nbsp;)+PKK\s*\(BĘDZIE LINK DO ARTYKUŁU\)/g, `<a href="${postHref(pkkSlug)}">co to jest PKK</a>`);
-  return html.replace(/\bhref=(["'])(https?:\/\/(?:www\.)?luzikkielce\.pl\/[^"']*)\1/gi, (attribute, quote: string, href: string) => {
-    const url = new URL(href.replace(/&amp;/g, "&"));
-    let path = canonicalPath(url.pathname);
-    if (path === "/kursy-prawa-jazdy/jazdy-doszkalajace") path = "/jazdy-doszkalajace";
-    const slug = path.slice(1);
-    if (path !== url.pathname.replace(/\/$/, "") || articleSlugs.includes(slug)) path = postHref(slug);
-    else if (!/^\/(?:kursy-prawa-jazdy(?:-kategorii-[a-z0-9-]+)?|ekspresowy-kurs-prawa-jazdy-kielce|jazdy-doszkalajace|badania-lekarskie-na-prawo-jazdy-kielce|kontakt|o-nas|cennik|galeria|blog|szkola-jazdy-luzik-instruktorzy)$/.test(path)) return attribute;
-    return `href=${quote}${path}${url.search.replace(/&/g, "&amp;")}${url.hash}${quote}`;
+  return html.replace(/(\s)href=(["'])((?:https?:\/\/(?:www\.)?luzikkielce\.pl)?\/(?!\/)[^"']*)\2/gi, (attribute, space: string, quote: string, href: string) => {
+    const url = URL.parse(href.replace(/&amp;/g, "&"), "https://luzikkielce.pl");
+    if (!url || !["luzikkielce.pl", "www.luzikkielce.pl"].includes(url.hostname)) return attribute;
+    const path = canonicalPath(url.pathname) || "/";
+    const localLink = href.startsWith("/") || path !== pagePathKey(url.pathname) || articleSlugs.includes(path.slice(1));
+    const knownPage = /^\/(?:kursy-prawa-jazdy(?:-kategorii-[a-z0-9-]+)?|ekspresowy-kurs-prawa-jazdy-kielce|jazdy-doszkalajace|badania-lekarskie-na-prawo-jazdy-kielce|kontakt|o-nas|cennik|galeria|blog|szkola-jazdy-luzik-instruktorzy)$/.test(path);
+    if (!localLink && !knownPage) return attribute;
+    return `${space}href=${quote}${withPageSlash(path)}${url.search.replace(/&/g, "&amp;")}${url.hash}${quote}`;
   });
 }
 export function postMetadata(post: Post) {

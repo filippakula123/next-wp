@@ -25,7 +25,13 @@ describe("WordPress SEO precedence and validation", () => {
     const base = luzikMetadata("Blog", "Opis", "/blog?page=2", undefined, true, undefined, false);
     const metadata = applyCmsSeo(base, { title: "Blog Luzika", canonical: "http://next-wp.local/blog" }, "/blog?page=2");
     expect(metadata.title).toEqual({ absolute: "Blog Luzika — strona 2" });
-    expect(metadata.alternates?.canonical).toBe("https://luzikkielce.pl/blog?page=2");
+    expect(metadata.alternates?.canonical).toBe("https://luzikkielce.pl/blog/?page=2");
+  });
+  it("uses the same page URL in CMS overrides and Open Graph", () => {
+    const cms = parseCmsSeo({ version: 1, entries: { "/blog/": { canonical: "/blog?page=2" } } });
+    const metadata = applyCmsSeo({}, cms?.entries["/blog"], "/blog/?page=2");
+    expect(metadata.alternates?.canonical).toBe("https://luzikkielce.pl/blog/?page=2");
+    expect(metadata.openGraph?.url).toBe(metadata.alternates?.canonical);
   });
   it("validates the response contract and rejects executable URLs", () => {
     expect(parseCmsSeo([])).toBeUndefined();

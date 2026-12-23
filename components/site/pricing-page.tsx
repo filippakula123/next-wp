@@ -20,7 +20,7 @@ function PriceCard({ course, combined = false }: { course: Course; combined?: bo
         <li><BookOpen size={19} aria-hidden="true" /><span><strong>{course.theory} godzin</strong> teorii</span></li>
         <li><Clock3 size={19} aria-hidden="true" /><span><strong>{course.practice} godzin</strong> praktyki</span></li>
       </ul>
-      <Link className="home-button" href="/kontakt" aria-label={`Zapisz się na kurs: ${combined ? "kategoria A lub A2" : course.name}`}>Zapisz się na kurs<ArrowRight size={17} aria-hidden="true" /></Link>
+      <Link className="home-button" href="/kontakt" data-ga-registration aria-label={`Zapisz się na kurs: ${combined ? "kategoria A lub A2" : course.name}`}>Zapisz się na kurs<ArrowRight size={17} aria-hidden="true" /></Link>
     </article>
   );
 }
@@ -69,7 +69,7 @@ export async function PricingPage() {
 
       <section id="jazdy-doszkalajace" className="home-section" aria-labelledby="extra-lessons-title">
         <div className="luzik-container luzik-extra-lessons-layout">
-          <div><p className="home-eyebrow">Więcej praktyki</p><h2 id="extra-lessons-title" className="home-title">Jazdy doszkalające</h2><p className="home-copy">Cena za 1 godzinę praktyki. Wybierz kategorię i umów dodatkową jazdę.</p><Link href="/kontakt" className="home-button mt-7">Zapisz się na jazdy<ArrowRight size={18} aria-hidden="true" /></Link></div>
+          <div><p className="home-eyebrow">Więcej praktyki</p><h2 id="extra-lessons-title" className="home-title">Jazdy doszkalające</h2><p className="home-copy">Cena za 1 godzinę praktyki. Wybierz kategorię i umów dodatkową jazdę.</p><Link href="/kontakt" data-ga-registration className="home-button mt-7">Zapisz się na jazdy<ArrowRight size={18} aria-hidden="true" /></Link></div>
           <div className="luzik-extra-lessons-table"><table><caption className="sr-only">Jazdy doszkalające — ceny za jedną godzinę praktyki</caption><thead><tr><th scope="col">Kategoria</th><th scope="col">Cena / 1 godz.</th></tr></thead><tbody>{luzikExtraLessons.map((lesson) => <tr key={lesson.category}><th scope="row"><strong>{lesson.category}</strong><span>{lesson.description}</span></th><td>{lesson.price} <span>zł</span></td></tr>)}</tbody></table></div>
         </div>
       </section>

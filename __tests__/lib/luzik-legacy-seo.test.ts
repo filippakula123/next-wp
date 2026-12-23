@@ -26,6 +26,6 @@ describe("Rank Math migration", () => {
   });
   it("normalizes malformed imported links and retains their anchors", () => {
     const html = '<a href="https://luzikkielce.pl/kurs-prawa-jazdy-kategorii-b-automat/#zapisy">Kurs</a>';
-    expect(articleLinks(html, [])).toBe('<a href="/kursy-prawa-jazdy-kategorii-b-automat#zapisy">Kurs</a>');
+    expect(articleLinks(html, [])).toBe('<a href="/kursy-prawa-jazdy-kategorii-b-automat/#zapisy">Kurs</a>');
   });
 });

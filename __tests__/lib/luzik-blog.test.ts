@@ -36,13 +36,13 @@ describe("Blog SEO and WordPress content", () => {
   it("keeps migrated links on the new site without changing external or unmigrated articles", () => {
     const html = '<a href="https://luzikkielce.pl/kursy-prawa-jazdy/jazdy-doszkalajace/">Jazdy</a><a href="https://luzikkielce.pl/pkk/">PKK</a><a href="https://luzikkielce.pl/stary-artykul/">Stary</a><a href="https://example.com/">Inna strona</a>';
     const result = articleLinks(html, ["pkk"]);
-    expect(result).toContain('href="/jazdy-doszkalajace"');
-    expect(result).toContain('href="/pkk"');
+    expect(result).toContain('href="/jazdy-doszkalajace/"');
+    expect(result).toContain('href="/pkk/"');
     expect(result).toContain('href="https://luzikkielce.pl/stary-artykul/"');
     expect(result).toContain('href="https://example.com/"');
     expect(blogText(result)).toBe(blogText(html));
     const pkkSlug = "profil-kandydata-na-kierowce-pkk-co-to-jest-i-jak-go-uzyskac";
-    expect(articleLinks('<p>Opisywaliśmy co to jest PKK (BĘDZIE LINK DO ARTYKUŁU).</p>', [pkkSlug])).toBe(`<p>Opisywaliśmy <a href="/${pkkSlug}">co to jest PKK</a>.</p>`);
+    expect(articleLinks('<p>Opisywaliśmy co to jest PKK (BĘDZIE LINK DO ARTYKUŁU).</p>', [pkkSlug])).toBe(`<p>Opisywaliśmy <a href="/${pkkSlug}/">co to jest PKK</a>.</p>`);
   });
   it("creates Polish heading anchors, preserves existing anchors and avoids collisions", () => {
     const source = '<p id="sekcja-zolc">Wstęp</p><h2>Żółć</h2><h3>Żółć</h3><h2 id="moj-naglowek"><strong>Kurs &amp; egzamin</strong></h2>';
@@ -58,7 +58,7 @@ describe("Blog SEO and WordPress content", () => {
   });
   it("publishes canonical article metadata with real dates and noindex for demo posts", () => {
     const metadata = postMetadata(post);
-    expect(metadata.alternates?.canonical).toBe("https://luzikkielce.pl/nauka-jazdy");
+    expect(metadata.alternates?.canonical).toBe("https://luzikkielce.pl/nauka-jazdy/");
     expect(metadata.robots).toMatchObject({ index: false });
     const schema = postSchema(post)["@graph"][0];
     expect(schema).toMatchObject({ "@type": "BlogPosting", headline: "Kurs & egzamin", datePublished: "2026-10-08T08:00:00Z", dateModified: "2026-10-08T09:00:00Z" });
@@ -71,8 +71,8 @@ describe("Blog SEO and WordPress content", () => {
     const sitemap = (await import("@/app/sitemap")).default;
     try {
       const entries = await sitemap();
-      expect(entries.some(entry => entry.url === "https://luzikkielce.pl/blog")).toBe(true);
-      expect(entries.find(entry => entry.url.endsWith("/nauka-jazdy"))?.lastModified).toEqual(new Date("2026-10-08T09:00:00Z"));
+      expect(entries.some(entry => entry.url === "https://luzikkielce.pl/blog/")).toBe(true);
+      expect(entries.find(entry => entry.url.endsWith("/nauka-jazdy/"))?.lastModified).toEqual(new Date("2026-10-08T09:00:00Z"));
     } finally { spy.mockRestore(); }
   });
 });

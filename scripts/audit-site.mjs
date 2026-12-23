@@ -8,7 +8,9 @@ paths.push("/ekspresowy-kurs-prawa-jazdy-kielce");
 const report = { base: base.origin, checkedAt: new Date().toISOString(), pages: [], failures: [] };
 const rendered = new Map();
 async function auditPage(path) {
-  const response = await fetch(new URL(path, base), { headers: { "User-Agent": "Googlebot" }, signal: AbortSignal.timeout(30000) });
+  const url = new URL(path, base);
+  if (!url.pathname.endsWith("/")) url.pathname += "/";
+  const response = await fetch(url, { headers: { "User-Agent": "Googlebot" }, redirect: "manual", signal: AbortSignal.timeout(30000) });
   const html = await response.text();
   rendered.set(path, html);
   const checks = [];
@@ -29,12 +31,12 @@ async function auditPage(path) {
 }
 // Sequential requests avoid overloading a small local WordPress installation.
 for (const path of paths) await auditPage(path);
-const blogHtml = await fetch(new URL("/blog", base)).then(response => response.text());
-const articleLinks = [...new Set(Array.from(blogHtml.matchAll(/href="(\/[^"?#]+)"/g), match => match[1]).filter(path => !paths.includes(path) && !path.includes(".") && !path.startsWith("/_next") && !path.startsWith("/posts/") && path.split("/").length === 2))].slice(0, 4);
+const blogHtml = await fetch(new URL("/blog/", base)).then(response => response.text());
+const articleLinks = [...new Set(Array.from(blogHtml.matchAll(/href="(\/[^"?#]+)"/g), match => match[1].replace(/\/$/, "")).filter(path => !paths.includes(path) && !path.includes(".") && !path.startsWith("/_next") && !path.startsWith("/posts/") && path.split("/").length === 2))].slice(0, 4);
 for (const path of articleLinks) {
   await auditPage(path);
-  const legacy = await fetch(new URL(`/posts${path}`, base), { redirect: "manual" });
-  if (legacy.status !== 308 || !legacy.headers.get("location")?.endsWith(path)) report.failures.push(`${path}: niepoprawne przekierowanie ze starego adresu /posts`);
+  const legacy = await fetch(new URL(`/posts${path}/`, base), { redirect: "manual" });
+  if (legacy.status !== 308 || !legacy.headers.get("location")?.endsWith(path + "/")) report.failures.push(`${path}: niepoprawne przekierowanie ze starego adresu /posts`);
 }
 if (crawl) {
   const checked = new Set(rendered.keys());
@@ -92,18 +94,21 @@ for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/opengraph-
   if (response.status !== 200) report.failures.push(`${path}: HTTP ${response.status}`);
   await response.arrayBuffer();
 }
-const missing = await fetch(new URL("/__audit-nieistniejaca-strona", base), { headers: { "User-Agent": "Googlebot" } });
+const missing = await fetch(new URL("/__audit-nieistniejaca-strona/", base), { headers: { "User-Agent": "Googlebot" } });
 if (missing.status !== 404) report.failures.push(`Nieistniejąca strona: HTTP ${missing.status} zamiast 404`);
 for (const [source, target] of [
-  ["/pages", "/"], ["/pages/kontakt", "/kontakt"], ["/posts/categories", "/blog#artykuly"], ["/posts/authors", "/blog#artykuly"], ["/posts/tags", "/blog#artykuly"],
-  ["/sitemap_index.xml", "/sitemap.xml"], ["/kategoria/baza-wiedzy", "/blog"],
-  ["/faqs", "/kursy-prawa-jazdy-kategorii-b#pytania"],
+  ["/kontakt", "/kontakt/"], ["/blog?page=2", "/blog/?page=2"],
+  ["/pages/", "/"], ["/pages/kontakt/", "/kontakt/"], ["/posts/categories/", "/blog/#artykuly"], ["/posts/authors/", "/blog/#artykuly"], ["/posts/tags/", "/blog/#artykuly"],
+  ["/sitemap_index.xml", "/sitemap.xml"], ["/kategoria/baza-wiedzy/", "/blog/"],
+  ["/faqs", "/kursy-prawa-jazdy-kategorii-b/#pytania"], ["/faqs/", "/kursy-prawa-jazdy-kategorii-b/#pytania"],
   ...["post", "page", "project", "team", "testimonials", "service", "courses", "category", "local"].map(type => [`/${type}-sitemap.xml`, "/sitemap.xml"]),
-  ...["a", "a1", "a2", "am", "b", "b-automat"].map(id => [`/service/kat-${id}`, `/kursy-prawa-jazdy-kategorii-${id}`]),
+  ...["a", "a1", "a2", "am", "b", "b-automat"].map(id => [`/service/kat-${id}/`, `/kursy-prawa-jazdy-kategorii-${id}/`]),
 ]) {
   const response = await fetch(new URL(source, base), { redirect: "manual" });
   if (response.status !== 308 || response.headers.get("location") !== target) report.failures.push(`${source}: oczekiwano przekierowania 308 na ${target}`);
 }
+const lead = await fetch(new URL("/api/lead", base), { redirect: "manual" });
+if (lead.status !== 405) report.failures.push("/api/lead: adres API musi odpowiadać bez przekierowania");
 await writeFile(".site-audit.json", JSON.stringify(report, null, 2));
 console.log(`Sprawdzono ${report.pages.length} stron, pliki SEO i przekierowania. Błędy: ${report.failures.length}. Raport: .site-audit.json`);
 if (report.failures.length) { console.error(report.failures.join("\n")); process.exitCode = 1; }

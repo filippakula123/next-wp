@@ -84,7 +84,7 @@ export async function HomeHero({
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link
-                href={luzikHeaderData.registrationHref}
+                href={luzikHeaderData.registrationHref} data-ga-registration
                 className="inline-flex min-h-[54px] items-center justify-center gap-3 bg-[#0075b2] px-7 font-[var(--font-inter)] text-[12px] font-extrabold uppercase tracking-wide text-white no-underline transition-colors hover:bg-[#005e91] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1383ec]"
               >
                 Zapisz się na kurs

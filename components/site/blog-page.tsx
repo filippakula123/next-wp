@@ -35,7 +35,7 @@ export async function BlogPage({ params = {} }: { params?: BlogParams }) {
       visual={<div className="luzik-blog-hero-visual"><BookOpen size={70} aria-hidden="true" /><p>Na dobry początek</p><strong>Więcej wiedzy.<br />Więcej pewności<br />za kierownicą.</strong><span>Nauka jazdy · Egzamin · Aktualności</span></div>} />
     <section id="artykuly" className="home-section luzik-blog-section" aria-labelledby="blog-title"><div className="luzik-container">
       <div className="luzik-section-topline"><div><p className="home-eyebrow">Baza wiedzy i aktualności</p><h2 id="blog-title" className="home-title">{filtered ? "Wyniki wyszukiwania" : "Zanim ruszysz w drogę"}</h2></div><p>Przeczytaj. Przygotuj się. Jedź na luzie.</p></div>
-      <form action="/blog#artykuly" method="get" className="luzik-blog-search" role="search" aria-label="Wyszukaj artykuły">
+      <form action="/blog/#artykuly" method="get" className="luzik-blog-search" role="search" aria-label="Wyszukaj artykuły">
         <label><span>Szukaj na blogu</span><div><Search size={19} aria-hidden="true" /><input name="search" type="search" defaultValue={filter.search} placeholder="Wpisz temat lub słowo…" maxLength={200} /></div></label>
         <label><span>Kategoria</span><select name="category" defaultValue={filter.category || ""}><option value="">Wszystkie kategorie</option>{categories.filter(c => c.count > 0).map(c => <option key={c.id} value={c.id}>{blogCategory(c.name)}</option>)}</select></label>
         <button className="home-button" type="submit">Szukaj<ArrowRight size={17} aria-hidden="true" /></button>

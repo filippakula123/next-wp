@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/site.config";
 import { wordpressImageUnoptimized } from "./wordpress-media";
 import { luzikOfficeEmail } from "./luzik-email";
+import { pagePathKey, withPageSlash } from "./luzik-urls";
 
 export type CmsSeoEntry = {
   title?: string; description?: string; socialTitle?: string; socialDescription?: string;
@@ -38,15 +39,16 @@ export function parseCmsSeo(input: unknown): CmsSeo | undefined {
   for (const [path, value] of Object.entries(candidate.entries)) {
     if (!path.startsWith("/") || path.startsWith("//") || /[?#\s]/.test(path) || !value || typeof value !== "object" || Array.isArray(value)) continue;
     const entry = value as Record<string, unknown>;
-    entries[path] = { title: text(entry.title, 1000), description: text(entry.description, 5000), socialTitle: text(entry.socialTitle, 1000), socialDescription: text(entry.socialDescription, 5000), socialImage: imageUrl(entry.socialImage), twitterTitle: text(entry.twitterTitle, 1000), twitterDescription: text(entry.twitterDescription, 5000), twitterImage: imageUrl(entry.twitterImage), canonical: text(entry.canonical, 2000), robots: Array.isArray(entry.robots) ? entry.robots.filter((item): item is string => typeof item === "string" && ["index", "noindex", "follow", "nofollow", "noarchive", "nosnippet", "noimageindex"].includes(item)) : [] };
+    entries[pagePathKey(path)] = { title: text(entry.title, 1000), description: text(entry.description, 5000), socialTitle: text(entry.socialTitle, 1000), socialDescription: text(entry.socialDescription, 5000), socialImage: imageUrl(entry.socialImage), twitterTitle: text(entry.twitterTitle, 1000), twitterDescription: text(entry.twitterDescription, 5000), twitterImage: imageUrl(entry.twitterImage), canonical: text(entry.canonical, 2000), robots: Array.isArray(entry.robots) ? entry.robots.filter((item): item is string => typeof item === "string" && ["index", "noindex", "follow", "nofollow", "noarchive", "nosnippet", "noimageindex"].includes(item)) : [] };
   }
   return { version: 1, entries };
 }
 export function applyCmsSeo(metadata: Metadata, entry: CmsSeoEntry | undefined, path: string): Metadata {
   if (!entry) return metadata;
   const page = Number(new URL(path, siteConfig.site_domain).searchParams.get("page"));
-  const suffix = path.split("?")[0] === "/blog" && Number.isSafeInteger(page) && page > 1 ? ` — strona ${page}` : "";
-  const imported = importedTitles.get(path.split("?")[0]);
+  const pathname = pagePathKey(path);
+  const suffix = pathname === "/blog" && Number.isSafeInteger(page) && page > 1 ? ` — strona ${page}` : "";
+  const imported = importedTitles.get(pathname);
   const currentTitle = imported && imported[0] === entry.title ? imported[1] : entry.title;
   const title = currentTitle ? currentTitle + suffix : undefined;
   const robots = typeof metadata.robots === "object" && metadata.robots ? metadata.robots : {};
@@ -56,7 +58,10 @@ export function applyCmsSeo(metadata: Metadata, entry: CmsSeoEntry | undefined, 
     try {
       const url = new URL(entry.canonical, siteConfig.site_domain);
       // A CMS permalink on a separate/local host must never become the public canonical.
-      if (url.origin === siteConfig.site_domain && ["http:", "https:"].includes(url.protocol)) canonical = url.toString();
+      if (url.origin === siteConfig.site_domain && ["http:", "https:"].includes(url.protocol)) {
+        url.pathname = withPageSlash(url.pathname);
+        canonical = url.href;
+      }
     } catch { /* Keep the verified public URL. */ }
   }
   const ogTitle = entry.socialTitle ? entry.socialTitle + suffix : title;

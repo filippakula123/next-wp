@@ -1,6 +1,7 @@
 import { ArrowUpRight, MapPin, Navigation } from "@/components/site/icons";
 import { getLuzikSiteData } from "@/lib/luzik-settings-server";
 import { luzikContactData } from "@/lib/luzik-contact";
+import { ConsentMap } from "@/components/site/cookie-consent";
 
 // The same custom Google My Maps map used on luzikkielce.pl.
 const mapId = "1gexRK7vA_JN47f3c_whk4WH7Z3OkT34";
@@ -26,7 +27,7 @@ export async function HomeImportantPlaces() {
             <a className="home-text-link" href={mapUrl} target="_blank" rel="noreferrer">Otwórz pełną mapę <ArrowUpRight size={18} aria-hidden="true" /></a>
           </aside>
           <div className="home-map-panel">
-            <iframe src={`https://www.google.com/maps/d/embed?mid=${mapId}&ehbc=2E312F&noprof=1&ll=50.87%2C20.63&z=9`} title="Mapa Luzik: ważne miejsca dla kursanta, Kielce i pobliskie gminy" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+            <ConsentMap src={`https://www.google.com/maps/d/embed?mid=${mapId}&ehbc=2E312F&noprof=1&ll=50.87%2C20.63&z=9`} title="Mapa Luzik: ważne miejsca dla kursanta, Kielce i pobliskie gminy" />
             <div className="home-map-caption"><span><MapPin size={16} aria-hidden="true" /> Mapa miejsc dla kursanta</span><a href={mapUrl} target="_blank" rel="noreferrer">Powiększ mapę <ArrowUpRight size={16} aria-hidden="true" /></a></div>
           </div>
         </div>

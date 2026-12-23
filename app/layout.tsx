@@ -8,6 +8,7 @@ import "./luzik-footer.css";
 import "./luzik-mobile-nav.css";
 import "./luzik-header-polish.css";
 import "./luzik-navigation.css";
+import "./luzik-cookies.css";
 
 import type { Metadata, Viewport } from "next";
 import { Suspense, type ReactNode } from "react";
@@ -24,7 +25,7 @@ import { LuzikSettingsProvider } from "@/components/site/luzik-settings-provider
 import { TranslationRuntimeLoader } from "@/components/site/translation-runtime-loader";
 import { MotionRuntime } from "@/components/site/motion-runtime";
 import LuzikLeadPopup from "@/components/luzik-lead/Popup";
-import Script from "next/script";
+import { CookieConsentRuntime } from "@/components/site/cookie-consent";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.site_domain),
@@ -50,7 +51,6 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   const data = await getLuzikSiteData();
-  const gtm = process.env.NEXT_PUBLIC_GTM_ID?.trim();
   return (
     <html lang="pl" className="light">
       <head>
@@ -71,9 +71,7 @@ export default async function RootLayout({
           <Nav brand={<LuzikLogo dark />} />
           {children}
           <Suspense fallback={null}><LuzikLeadPopup /></Suspense>
-          {gtm && /^GTM-[A-Z0-9]+$/.test(gtm) && <Script id="luzik-gtm" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});var tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtm.js?id=${gtm}';document.head.appendChild(tag);`}
-          </Script>}
+          <Suspense fallback={null}><CookieConsentRuntime /></Suspense>
           <Suspense fallback={null}><Footer /></Suspense>
           <TranslationRuntimeLoader />
           <MotionRuntime />
